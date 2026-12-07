@@ -1,8 +1,8 @@
 // ✏️  ScholarX contact details — edit here and the whole site updates
 export const CONTACT = {
   brand: 'ScholarX',
-  // Leave email empty ('') to hide it everywhere on the site. Add your real address when ready.
-  email: '',
+  // Leave email empty ('') to hide it everywhere on the site
+  email: 'scholarxassignments@gmail.com',
   // WhatsApp: country code + number, no "+", spaces or leading 0  (0725622773 → 94725622773)
   whatsapp: '94725622773',
   whatsappDisplay: '+94 72 562 2773',

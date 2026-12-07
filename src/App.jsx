@@ -53,9 +53,9 @@ function useIsDesktop() {
 
 function Aurora({ animate }) {
   const blobs = [
-    { c: palette.violet, s: 600, t: '-10%', l: '-10%', d: 22 },
-    { c: palette.cyan, s: 480, t: '20%', l: '70%', d: 26 },
-    { c: palette.pink, s: 380, t: '60%', l: '10%', d: 30 },
+    { c: palette.blob1, s: 620, t: '-12%', l: '-10%', d: 22 },
+    { c: palette.blob3, s: 520, t: '15%', l: '68%', d: 26 },
+    { c: palette.blob2, s: 440, t: '58%', l: '8%', d: 30 },
   ];
   return (
     <Box aria-hidden sx={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden', transform: 'translateZ(0)' }}>

@@ -21,13 +21,13 @@ const links = [
   ['Contact', '#contact'],
 ];
 
-export function Logo() {
+export function Logo({ color = 'text.primary' }) {
   return (
     <Box component="a" href="#top" sx={{ display: 'flex', alignItems: 'center', gap: 1.2, textDecoration: 'none', color: 'inherit' }}>
       <Box sx={{ width: 40, height: 40, borderRadius: 3, background: gradient, display: 'grid', placeItems: 'center', boxShadow: `0 8px 24px -6px ${alpha(palette.violet, 70)}` }}>
         <AutoStoriesRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
       </Box>
-      <Typography sx={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em', color: 'text.primary' }}>
+      <Typography sx={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em', color }}>
         Scholar<Box component="span" sx={{ color: palette.cyan }}>X</Box>
       </Typography>
     </Box>

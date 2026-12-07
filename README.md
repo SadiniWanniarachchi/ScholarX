@@ -34,9 +34,11 @@ This repository holds the ScholarX website: a single-page site where visitors ca
 ## ✨ Features
 
 ### Design
-- 🌗 **Light and dark mode**: light mode (white with blue and ash tones) is the default. A ☀️ / 🌙 button in the navbar switches modes, and the visitor's choice is remembered.
+- 🌗 **Light and dark mode**: a ☀️ / 🌙 button in the navbar switches modes, and the visitor's choice is remembered.
+  - **Light (default):** soft ice-blue page with pastel blue, lilac and sky aurora gradients, frosted cards, colourful icon tiles, navy contrast bands and a blue-to-purple call-to-action banner.
+  - **Dark:** deep midnight background with violet, cyan and amber glows and glass cards.
 - 🎨 **One colour system**: every colour for both modes lives in `src/theme.js`, so the whole site changes from one file.
-- 🧊 **Modern UI**: rounded cards, soft shadows in light mode, glass cards in dark mode, gradient headings and a dotted globe.
+- 🧊 **Modern UI**: rounded cards, gradient headings, an animated dotted globe and smooth hover effects.
 
 ### Motion
 - 🧈 **Smooth scrolling** on mouse and trackpad with [Lenis](https://lenis.darkroom.engineering). Phones keep their native scrolling.
@@ -56,6 +58,7 @@ This repository holds the ScholarX website: a single-page site where visitors ca
 - 💬 **WhatsApp chat** from the hero, contact cards, footer and a floating button: one tap opens a chat with **+94 72 562 2773**
 - 📲 **"Send via WhatsApp"**: sends the filled-in quote form as a ready-made WhatsApp message
 - 📞 **Tap to call** on **+94 76 630 8515**
+- ✉️ **Email** at **scholarxassignments@gmail.com**
 
 ### Performance and mobile
 - 📱 **Responsive** from 320px phones to large desktops, with a slide-in mobile menu
@@ -169,7 +172,7 @@ Every phone number, link and contact option on the site comes from this one file
 ```js
 export const CONTACT = {
   brand: 'ScholarX',
-  email: '',                          // leave '' to hide email on the site
+  email: 'scholarxassignments@gmail.com', // leave '' to hide email on the site
   whatsapp: '94725622773',            // country code + number, no "+" or leading 0
   whatsappDisplay: '+94 72 562 2773',
   mobile: '+94766308515',             // used for tap-to-call
@@ -185,14 +188,14 @@ export const CONTACT = {
 | Setup | What "Send request" does |
 | --- | --- |
 | `formspreeId` set | Sends the form to your inbox through [Formspree](https://formspree.io) |
-| `email` set, no `formspreeId` | Opens the visitor's email app with the details filled in |
-| Neither set (current) | Opens WhatsApp with the details as a message |
+| `email` set, no `formspreeId` (current) | Opens the visitor's email app with the details filled in, addressed to scholarxassignments@gmail.com |
+| Neither set | Opens WhatsApp with the details as a message |
 
 "Send via WhatsApp" always opens WhatsApp with the form details.
 
 ### Colours: `src/theme.js`
 
-Colours are grouped into `tokens.light` and `tokens.dark`. Change a value there and it updates everywhere in that mode. Light mode is the default; to change that, edit `defaultMode` in `src/main.jsx`.
+Colours are grouped into `tokens.light` and `tokens.dark`: page and card colours, accent colours, the aurora blob colours (`blob1`–`blob3`), the navy bands (`band*`) and the call-to-action banner (`cta*`). Change a value there and it updates everywhere in that mode. Light mode is the default; to change that, edit `defaultMode` in `src/main.jsx`.
 
 ## 📁 Project structure
 
@@ -243,6 +246,7 @@ If pushes stop showing up on the live site, check **Project → Settings → Git
 | --- | --- |
 | 💬 WhatsApp | [+94 72 562 2773](https://wa.me/94725622773) |
 | 📞 Mobile | [+94 76 630 8515](tel:+94766308515) |
+| ✉️ Email | [scholarxassignments@gmail.com](mailto:scholarxassignments@gmail.com) |
 | 🌐 Website | [scholarx-assignments.vercel.app](https://scholarx-assignments.vercel.app) |
 
 ## 👩‍💻 Author

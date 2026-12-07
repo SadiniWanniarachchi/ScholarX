@@ -11,15 +11,15 @@ import WorkspacePremiumRoundedIcon from '@mui/icons-material/WorkspacePremiumRou
 import BusinessCenterRoundedIcon from '@mui/icons-material/BusinessCenterRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import { SectionHeader, Reveal, glass } from './common';
-import { alpha, gradient, palette } from '../theme';
+import { alpha, gradient, iconTile, palette } from '../theme';
 
 function Tile({ icon, title, desc, color, children, sx, i }) {
   return (
     <Reveal i={i} sx={{ height: '100%' }}>
       <Box component={motion.div} whileHover={{ scale: 1.02 }} sx={{ ...glass, p: { xs: 3, md: 4 }, height: '100%', position: 'relative', overflow: 'hidden', ...sx }}>
-        <Box sx={{ position: 'absolute', width: 180, height: 180, borderRadius: '50%', background: color, filter: 'blur(90px)', opacity: `calc(${palette.blobOpacity} * 1.6)`, top: -60, right: -60 }} />
+        <Box sx={{ position: 'absolute', width: 180, height: 180, borderRadius: '50%', background: color, filter: 'blur(90px)', opacity: palette.tileGlow, top: -60, right: -60 }} />
         <Box sx={{ position: 'relative' }}>
-          <Box sx={{ color, mb: 2, '& svg': { fontSize: 34 } }}>{icon}</Box>
+          <Box sx={{ ...iconTile(color), width: 54, height: 54, borderRadius: 3.5, display: 'grid', placeItems: 'center', mb: 2.5, '& svg': { fontSize: 28 } }}>{icon}</Box>
           <Typography variant="h5" sx={{ mb: 1 }}>{title}</Typography>
           <Typography color="text.secondary" sx={{ lineHeight: 1.7 }}>{desc}</Typography>
           {children}

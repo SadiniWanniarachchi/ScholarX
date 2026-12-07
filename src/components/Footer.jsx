@@ -15,18 +15,18 @@ export function CtaBanner() {
   return (
     <Container maxWidth="lg" sx={{ py: 6 }}>
       <Reveal>
-        <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: 6, p: { xs: 5, md: 8 }, textAlign: 'center', background: `linear-gradient(135deg, ${alpha(palette.violet, 22)}, ${alpha(palette.cyan, 14)})`, border: `1px solid ${palette.border}` }}>
+        <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: 6, p: { xs: 5, md: 8 }, textAlign: 'center', background: palette.ctaBg, color: palette.ctaText, border: `1px solid ${palette.border}`, boxShadow: `0 30px 60px -30px ${alpha(palette.violet, 60)}` }}>
           {[0, 1, 2].map((i) => (
             <Box key={i} component={motion.div} animate={{ y: [0, -20, 0], x: [0, 15, 0] }} transition={{ duration: 6 + i * 2, repeat: Infinity, ease: 'easeInOut' }}
-              sx={{ position: 'absolute', width: 160 + i * 60, height: 160 + i * 60, borderRadius: '50%', border: `1px solid ${alpha(palette.text, 12)}`, top: `${-20 + i * 30}%`, left: i === 1 ? '75%' : `${-5 + i * 10}%` }} />
+              sx={{ position: 'absolute', width: 160 + i * 60, height: 160 + i * 60, borderRadius: '50%', border: `1px solid ${palette.ctaRing}`, top: `${-20 + i * 30}%`, left: i === 1 ? '75%' : `${-5 + i * 10}%` }} />
           ))}
-          <Typography variant="h2" sx={{ position: 'relative', fontSize: { xs: 32, md: 48 }, mb: 2 }}>
-            Deadline coming up? <Box component="span" sx={gradientText}>Let’s get started.</Box>
+          <Typography variant="h2" sx={{ position: 'relative', fontSize: { xs: 32, md: 48 }, mb: 2, color: palette.ctaText }}>
+            Deadline coming up? <Box component="span" sx={{ ...gradientText, background: palette.ctaHighlight, backgroundSize: '200% auto' }}>Let’s get started.</Box>
           </Typography>
-          <Typography color="text.secondary" sx={{ position: 'relative', mb: 4, fontSize: 18 }}>Get a free quote in minutes. No commitment, no hidden fees.</Typography>
+          <Typography sx={{ position: 'relative', mb: 4, fontSize: 18, color: palette.ctaMuted }}>Get a free quote in minutes. No commitment, no hidden fees.</Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ justifyContent: 'center', position: 'relative' }}>
-            <Box component="a" href="#contact" sx={{ px: 4, py: 1.6, borderRadius: 999, background: gradient, color: '#fff', fontWeight: 700, textDecoration: 'none', boxShadow: `0 10px 30px -10px ${alpha(palette.violet, 70)}` }}>Get a Free Quote</Box>
-            <Box component="a" href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" sx={{ px: 4, py: 1.6, borderRadius: 999, background: '#25D366', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>WhatsApp Us</Box>
+            <Box component="a" href="#contact" sx={{ px: 4, py: 1.6, borderRadius: 999, background: palette.ctaBtnBg, color: palette.ctaBtnText, fontWeight: 700, textDecoration: 'none', boxShadow: '0 12px 30px -12px rgba(0,0,0,.35)', transition: 'transform .2s', '&:hover': { transform: 'translateY(-2px)' } }}>Get a Free Quote</Box>
+            <Box component="a" href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" sx={{ px: 4, py: 1.6, borderRadius: 999, background: '#25D366', color: '#fff', fontWeight: 700, textDecoration: 'none', transition: 'transform .2s', '&:hover': { transform: 'translateY(-2px)' } }}>WhatsApp Us</Box>
           </Stack>
         </Box>
       </Reveal>
@@ -68,45 +68,45 @@ export default function Footer() {
     ['Company', [['How it works', '#process'], ['Why us', '#why'], ['FAQ', '#faq'], ['Contact', '#contact']]],
   ];
   return (
-    <Box component="footer" sx={{ borderTop: `1px solid ${palette.border}`, pt: 8, pb: 4, mt: 6 }}>
+    <Box component="footer" sx={{ background: palette.bandBg, color: palette.bandText, borderTop: `1px solid ${palette.bandBorder}`, pt: 8, pb: 4, mt: 6 }}>
       <Container maxWidth="lg">
         <Grid container spacing={5}>
-          <Grid size={{ xs: 12, md: 4.5 }}>
-            <Logo />
-            <Typography color="text.secondary" sx={{ mt: 2, maxWidth: 360, lineHeight: 1.7 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
+            <Logo color={palette.bandText} />
+            <Typography color={palette.bandMuted} sx={{ mt: 2, maxWidth: 360, lineHeight: 1.7 }}>
               Academic research and writing support for students and professionals around the world.
             </Typography>
             <Stack direction="row" spacing={1} sx={{ mt: 3 }}>
               {[[<FacebookRoundedIcon key="f" />, CONTACT.socials.facebook, 'Facebook'], [<InstagramIcon key="i" />, CONTACT.socials.instagram, 'Instagram'], [<LinkedInIcon key="l" />, CONTACT.socials.linkedin, 'LinkedIn'], [<WhatsAppIcon key="w" />, `https://wa.me/${CONTACT.whatsapp}`, 'WhatsApp']].filter(([, href]) => href).map(([icon, href, label]) => (
-                <IconButton key={label} href={href} target="_blank" rel="noopener" aria-label={label} sx={{ border: `1px solid ${palette.border}`, color: 'text.secondary', '&:hover': { color: '#fff', background: gradient } }}>{icon}</IconButton>
+                <IconButton key={label} href={href} target="_blank" rel="noopener" aria-label={label} sx={{ border: `1px solid ${palette.bandBorder}`, color: palette.bandMuted, '&:hover': { color: '#fff', background: gradient } }}>{icon}</IconButton>
               ))}
             </Stack>
           </Grid>
           {cols.map(([title, links]) => (
-            <Grid key={title} size={{ xs: 6, md: 2.5 }}>
+            <Grid key={title} size={{ xs: 6, md: 2 }}>
               <Typography sx={{ fontWeight: 700, mb: 2 }}>{title}</Typography>
               <Stack spacing={1.2}>
                 {links.map(([l, h]) => (
-                  <Link key={l} href={h} underline="none" sx={{ color: 'text.secondary', '&:hover': { color: palette.cyan } }}>{l}</Link>
+                  <Link key={l} href={h} underline="none" sx={{ color: palette.bandMuted, '&:hover': { color: palette.cyan } }}>{l}</Link>
                 ))}
               </Stack>
             </Grid>
           ))}
-          <Grid size={{ xs: 12, md: 2.5 }}>
+          <Grid size={{ xs: 12, md: 4 }}>
             <Typography sx={{ fontWeight: 700, mb: 2 }}>Contact</Typography>
             <Stack spacing={1.2}>
-              <Link href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" underline="none" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', '&:hover': { color: '#25D366' } }}>WhatsApp: {CONTACT.whatsappDisplay}</Link>
-              <Link href={`tel:${CONTACT.mobile}`} underline="none" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', '&:hover': { color: palette.cyan } }}>Mobile: {CONTACT.mobileDisplay}</Link>
-              {CONTACT.email && <Link href={`mailto:${CONTACT.email}`} underline="none" sx={{ color: 'text.secondary', wordBreak: 'break-all' }}>{CONTACT.email}</Link>}
+              <Link href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" underline="none" sx={{ color: palette.bandMuted, whiteSpace: 'nowrap', '&:hover': { color: '#25D366' } }}>WhatsApp: {CONTACT.whatsappDisplay}</Link>
+              <Link href={`tel:${CONTACT.mobile}`} underline="none" sx={{ color: palette.bandMuted, whiteSpace: 'nowrap', '&:hover': { color: palette.cyan } }}>Mobile: {CONTACT.mobileDisplay}</Link>
+              {CONTACT.email && <Link href={`mailto:${CONTACT.email}`} underline="none" sx={{ color: palette.bandMuted, overflowWrap: 'anywhere', '&:hover': { color: palette.cyan } }}>Email: {CONTACT.email}</Link>}
             </Stack>
           </Grid>
         </Grid>
-        <Typography color="text.secondary" sx={{ fontSize: 12, mt: 6, lineHeight: 1.7, opacity: 0.7 }}>
+        <Typography color={palette.bandMuted} sx={{ fontSize: 12, mt: 6, lineHeight: 1.7, opacity: 0.7 }}>
           Disclaimer: Work provided by ScholarX is intended for research, reference and learning purposes. Clients are responsible for using it in line with their institution’s academic integrity policies.
         </Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', mt: 3, pt: 3, borderTop: `1px solid ${palette.border}` }}>
-          <Typography color="text.secondary" sx={{ fontSize: 14 }}>© {new Date().getFullYear()} ScholarX. All rights reserved.</Typography>
-          <Typography color="text.secondary" sx={{ fontSize: 14 }}>Made with care for students worldwide 🌍</Typography>
+        <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', mt: 3, pt: 3, borderTop: `1px solid ${palette.bandBorder}` }}>
+          <Typography color={palette.bandMuted} sx={{ fontSize: 14 }}>© {new Date().getFullYear()} ScholarX. All rights reserved.</Typography>
+          <Typography color={palette.bandMuted} sx={{ fontSize: 14 }}>Made with care for students worldwide 🌍</Typography>
         </Stack>
       </Container>
     </Box>

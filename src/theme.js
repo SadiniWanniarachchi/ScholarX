@@ -4,24 +4,42 @@ import { createTheme } from '@mui/material/styles';
 // so switching between light and dark updates the whole site instantly.
 const tokens = {
   light: {
-    bg: '#FFFFFF',
-    bgSoft: '#F4F7FB',
-    card: '#FFFFFF',
-    border: '#E2E8F0',
-    violet: '#2563EB', // primary blue
-    violetLight: '#2563EB',
-    cyan: '#0EA5E9', // sky blue
-    amber: '#64748B', // ash / slate
-    pink: '#6366F1', // indigo
-    green: '#16A34A',
-    text: '#0F172A',
-    muted: '#5B6B82',
-    navBg: 'rgba(255,255,255,0.82)',
-    cardShadow: '0 1px 2px rgba(15,23,42,0.04), 0 10px 30px -14px rgba(15,23,42,0.14)',
-    floatShadow: 'rgba(15,23,42,0.14)',
-    blobOpacity: '0.10',
-    g1: '#1E40AF',
-    g2: '#2563EB',
+    bg: '#F5F7FF', // soft ice-blue page
+    bgSoft: '#FFFFFF',
+    card: 'rgba(255,255,255,0.78)',
+    border: 'rgba(37,99,235,0.12)',
+    violet: '#2563EB', // royal blue (primary)
+    violetLight: '#4F46E5', // indigo
+    cyan: '#0EA5E9', // sky
+    amber: '#F59E0B', // warm accent
+    pink: '#8B5CF6', // purple
+    green: '#10B981', // emerald
+    text: '#0B1437', // deep navy
+    muted: '#4B5878', // ash blue-grey
+    navBg: 'rgba(245,247,255,0.78)',
+    cardShadow: '0 1px 2px rgba(11,20,55,0.04), 0 14px 34px -18px rgba(37,99,235,0.28)',
+    floatShadow: 'rgba(37,99,235,0.22)',
+    blobOpacity: '0.55',
+    blob1: '#A5C8FF',
+    blob2: '#D3C4FF',
+    blob3: '#A8EEFF',
+    tileGlow: '0.32',
+    iconBgMix: '100%',
+    iconFgMix: '0%',
+    bandBg: '#0B1437',
+    bandText: '#EEF1FF',
+    bandMuted: '#A7B2D6',
+    bandChip: 'rgba(255,255,255,0.06)',
+    bandBorder: 'rgba(255,255,255,0.12)',
+    ctaBg: 'linear-gradient(135deg, #2563EB 0%, #6D28D9 100%)',
+    ctaText: '#FFFFFF',
+    ctaMuted: 'rgba(255,255,255,0.85)',
+    ctaHighlight: 'linear-gradient(90deg, #FDE68A, #FFFFFF, #A8EEFF)',
+    ctaBtnBg: '#FFFFFF',
+    ctaBtnText: '#2563EB',
+    ctaRing: 'rgba(255,255,255,0.22)',
+    g1: '#2563EB',
+    g2: '#7C3AED',
     g3: '#0EA5E9',
   },
   dark: {
@@ -41,6 +59,24 @@ const tokens = {
     cardShadow: 'none',
     floatShadow: 'rgba(0,0,0,0.6)',
     blobOpacity: '0.16',
+    blob1: '#7C5CFF',
+    blob2: '#22D3EE',
+    blob3: '#F472B6',
+    tileGlow: '0.25',
+    iconBgMix: '10%',
+    iconFgMix: '100%',
+    bandBg: 'rgba(124,92,255,0.03)',
+    bandText: '#EEF0FF',
+    bandMuted: '#9AA3C7',
+    bandChip: 'rgba(255,255,255,0.04)',
+    bandBorder: 'rgba(255,255,255,0.09)',
+    ctaBg: 'linear-gradient(135deg, rgba(124,92,255,0.22), rgba(34,211,238,0.14))',
+    ctaText: '#EEF0FF',
+    ctaMuted: '#9AA3C7',
+    ctaHighlight: 'linear-gradient(90deg, #A794FF, #22D3EE, #FFB547)',
+    ctaBtnBg: 'linear-gradient(135deg, #7C5CFF 0%, #22D3EE 100%)',
+    ctaBtnText: '#FFFFFF',
+    ctaRing: 'rgba(238,240,255,0.12)',
     g1: '#A794FF',
     g2: '#22D3EE',
     g3: '#FFB547',
@@ -54,6 +90,13 @@ export const palette = Object.fromEntries(
 
 // Translucent version of any colour (works with CSS variables)
 export const alpha = (color, percent) => `color-mix(in srgb, ${color} ${percent}%, transparent)`;
+
+// Icon tiles: solid colour + white icon in light mode, soft tint + coloured icon in dark mode
+export const iconTile = (color) => ({
+  background: `linear-gradient(135deg, color-mix(in srgb, ${color} ${palette.iconBgMix}, transparent), color-mix(in srgb, color-mix(in srgb, ${color} 70%, #ffffff) ${palette.iconBgMix}, transparent))`,
+  color: `color-mix(in srgb, ${color} ${palette.iconFgMix}, #ffffff)`,
+  boxShadow: `0 10px 22px -10px color-mix(in srgb, ${color} calc(${palette.iconBgMix} * 0.7), transparent)`,
+});
 
 export const gradient = `linear-gradient(135deg, ${palette.violet} 0%, ${palette.cyan} 100%)`;
 export const gradientText = {

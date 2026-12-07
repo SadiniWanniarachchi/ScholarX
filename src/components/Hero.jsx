@@ -8,7 +8,7 @@ import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
 import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
-import { alpha, gradient, gradientText, palette } from '../theme';
+import { alpha, gradient, gradientText, iconTile, palette } from '../theme';
 import { glass } from './common';
 import { CONTACT } from '../config';
 
@@ -56,7 +56,7 @@ function FloatCard({ icon, title, sub, color, sx, delay = 0 }) {
       transition={{ opacity: { delay, duration: 0.6 }, scale: { delay, duration: 0.6 }, y: { duration: 5, repeat: Infinity, ease: 'easeInOut', delay } }}
       sx={{ ...glass, position: 'absolute', p: 1.6, pr: 2.4, display: 'flex', alignItems: 'center', gap: 1.5, boxShadow: `0 20px 50px -20px ${palette.floatShadow}`, ...sx }}
     >
-      <Box sx={{ width: 40, height: 40, borderRadius: 2.5, display: 'grid', placeItems: 'center', background: alpha(color, 14), color }}>{icon}</Box>
+      <Box sx={{ width: 40, height: 40, borderRadius: 2.5, display: 'grid', placeItems: 'center', ...iconTile(color) }}>{icon}</Box>
       <Box>
         <Typography sx={{ fontWeight: 700, fontSize: 14 }}>{title}</Typography>
         <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>{sub}</Typography>

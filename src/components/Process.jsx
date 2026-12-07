@@ -35,10 +35,10 @@ export default function Process() {
                   <Box
                     component={motion.div}
                     whileHover={{ rotate: 8, scale: 1.08 }}
-                    sx={{ width: 72, height: 72, mx: 'auto', mb: 3, borderRadius: '50%', display: 'grid', placeItems: 'center', background: palette.bg, border: `2px solid ${palette.violet}`, position: 'relative', boxShadow: `0 0 0 8px ${palette.bg}, 0 10px 30px -10px ${palette.violet}`, '& svg': { fontSize: 30, color: palette.violetLight } }}
+                    sx={{ width: 72, height: 72, mx: 'auto', mb: 3, borderRadius: '50%', display: 'grid', placeItems: 'center', background: `linear-gradient(135deg, color-mix(in srgb, ${palette.violet} ${palette.iconBgMix}, ${palette.bg}), color-mix(in srgb, ${palette.pink} ${palette.iconBgMix}, ${palette.bg}))`, border: `2px solid ${palette.violet}`, position: 'relative', boxShadow: `0 0 0 8px ${palette.bg}, 0 12px 30px -10px ${palette.violet}`, '& svg': { fontSize: 30, color: `color-mix(in srgb, ${palette.violetLight} ${palette.iconFgMix}, #ffffff)` } }}
                   >
                     {s.icon}
-                    <Box sx={{ position: 'absolute', top: -6, right: -6, width: 26, height: 26, borderRadius: '50%', background: gradient, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}>{i + 1}</Box>
+                    <Box sx={{ position: 'absolute', top: -6, right: -6, width: 26, height: 26, borderRadius: '50%', background: gradient, color: '#fff', border: `2px solid ${palette.bg}`, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}>{i + 1}</Box>
                   </Box>
                   <Box sx={{ ...glass, p: 3, minHeight: 150 }}>
                     <Typography variant="h6" sx={{ mb: 1 }}>{s.title}</Typography>

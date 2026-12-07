@@ -8,7 +8,7 @@ import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
 import SlideshowRoundedIcon from '@mui/icons-material/SlideshowRounded';
 import ArrowOutwardRoundedIcon from '@mui/icons-material/ArrowOutwardRounded';
 import { SectionHeader, Reveal, glass } from './common';
-import { alpha, palette } from '../theme';
+import { alpha, iconTile, palette } from '../theme';
 
 const services = [
   { icon: <AssignmentRoundedIcon />, title: 'Assignments & Essays', desc: 'Coursework, essays, reports and case studies — structured to your marking rubric and referencing style.', color: palette.violet },
@@ -48,7 +48,7 @@ function ServiceCard({ s, i }) {
         }}
       >
         <Box sx={{ position: 'relative' }}>
-          <Box sx={{ width: 56, height: 56, borderRadius: 3.5, display: 'grid', placeItems: 'center', mb: 3, color: s.color, background: alpha(s.color, 10), border: `1px solid ${alpha(s.color, 25)}`, '& svg': { fontSize: 28 } }}>
+          <Box sx={{ width: 56, height: 56, borderRadius: 3.5, display: 'grid', placeItems: 'center', mb: 3, ...iconTile(s.color), border: `1px solid ${alpha(s.color, 25)}`, '& svg': { fontSize: 28 } }}>
             {s.icon}
           </Box>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1 }}>
