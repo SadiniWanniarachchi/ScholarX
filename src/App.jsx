@@ -13,7 +13,7 @@ import Global from './components/Global';
 import Faq from './components/Faq';
 import Contact from './components/Contact';
 import Footer, { CtaBanner, FloatingButtons } from './components/Footer';
-import { palette } from './theme';
+import { alpha, palette } from './theme';
 
 // Buttery smooth scrolling (mouse wheel / trackpad). Touch devices keep their native scrolling.
 function useSmoothScroll() {
@@ -68,7 +68,7 @@ function Aurora({ animate }) {
           sx={{
             position: 'absolute', top: b.t, left: b.l, borderRadius: '50%', background: b.c, willChange: animate ? 'transform' : 'auto',
             width: { xs: b.s * 0.6, md: b.s }, height: { xs: b.s * 0.6, md: b.s },
-            filter: { xs: 'blur(80px)', md: 'blur(140px)' }, opacity: { xs: 0.2, md: 0.16 },
+            filter: { xs: 'blur(80px)', md: 'blur(140px)' }, opacity: { xs: `calc(${palette.blobOpacity} * 1.25)`, md: palette.blobOpacity },
           }}
         />
       ))}
@@ -86,7 +86,7 @@ function CursorGlow() {
     return () => { window.removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
   }, []);
   return (
-    <Box id="cursor-glow" aria-hidden sx={{ position: 'fixed', top: 0, left: 0, width: 400, height: 400, borderRadius: '50%', pointerEvents: 'none', zIndex: 1, willChange: 'transform', background: 'radial-gradient(circle, rgba(124,92,255,0.10), transparent 60%)' }} />
+    <Box id="cursor-glow" aria-hidden sx={{ position: 'fixed', top: 0, left: 0, width: 400, height: 400, borderRadius: '50%', pointerEvents: 'none', zIndex: 1, willChange: 'transform', background: `radial-gradient(circle, ${alpha(palette.violet, 10)}, transparent 60%)` }} />
   );
 }
 

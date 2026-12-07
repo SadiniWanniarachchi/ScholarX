@@ -8,8 +8,9 @@ import './index.css';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
+    {/* Light mode by default; the visitor's choice (☀️ / 🌙) is remembered */}
+    <ThemeProvider theme={theme} defaultMode="light" modeStorageKey="scholarx-mode">
+      <CssBaseline enableColorScheme />
       <MotionConfig reducedMotion="user">
         <App />
       </MotionConfig>

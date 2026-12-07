@@ -7,7 +7,7 @@ import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
 import { Logo } from './Navbar';
-import { palette, gradient, gradientText } from '../theme';
+import { alpha, gradient, gradientText, palette } from '../theme';
 import { CONTACT } from '../config';
 import { Reveal } from './common';
 
@@ -15,17 +15,17 @@ export function CtaBanner() {
   return (
     <Container maxWidth="lg" sx={{ py: 6 }}>
       <Reveal>
-        <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: 6, p: { xs: 5, md: 8 }, textAlign: 'center', background: 'linear-gradient(135deg, rgba(124,92,255,.35), rgba(34,211,238,.18))', border: `1px solid ${palette.border}` }}>
+        <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: 6, p: { xs: 5, md: 8 }, textAlign: 'center', background: `linear-gradient(135deg, ${alpha(palette.violet, 22)}, ${alpha(palette.cyan, 14)})`, border: `1px solid ${palette.border}` }}>
           {[0, 1, 2].map((i) => (
             <Box key={i} component={motion.div} animate={{ y: [0, -20, 0], x: [0, 15, 0] }} transition={{ duration: 6 + i * 2, repeat: Infinity, ease: 'easeInOut' }}
-              sx={{ position: 'absolute', width: 160 + i * 60, height: 160 + i * 60, borderRadius: '50%', border: '1px solid rgba(255,255,255,.12)', top: `${-20 + i * 30}%`, left: i === 1 ? '75%' : `${-5 + i * 10}%` }} />
+              sx={{ position: 'absolute', width: 160 + i * 60, height: 160 + i * 60, borderRadius: '50%', border: `1px solid ${alpha(palette.text, 12)}`, top: `${-20 + i * 30}%`, left: i === 1 ? '75%' : `${-5 + i * 10}%` }} />
           ))}
           <Typography variant="h2" sx={{ position: 'relative', fontSize: { xs: 32, md: 48 }, mb: 2 }}>
             Deadline coming up? <Box component="span" sx={gradientText}>Let’s get started.</Box>
           </Typography>
           <Typography color="text.secondary" sx={{ position: 'relative', mb: 4, fontSize: 18 }}>Get a free quote in minutes. No commitment, no hidden fees.</Typography>
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ justifyContent: 'center', position: 'relative' }}>
-            <Box component="a" href="#contact" sx={{ px: 4, py: 1.6, borderRadius: 999, background: gradient, color: '#fff', fontWeight: 700, textDecoration: 'none', boxShadow: '0 10px 30px -10px rgba(124,92,255,.8)' }}>Get a Free Quote</Box>
+            <Box component="a" href="#contact" sx={{ px: 4, py: 1.6, borderRadius: 999, background: gradient, color: '#fff', fontWeight: 700, textDecoration: 'none', boxShadow: `0 10px 30px -10px ${alpha(palette.violet, 70)}` }}>Get a Free Quote</Box>
             <Box component="a" href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" sx={{ px: 4, py: 1.6, borderRadius: 999, background: '#25D366', color: '#fff', fontWeight: 700, textDecoration: 'none' }}>WhatsApp Us</Box>
           </Stack>
         </Box>
@@ -47,7 +47,7 @@ export function FloatingButtons() {
   return (
     <Stack spacing={1.5} sx={{ position: 'fixed', right: { xs: 14, md: 20 }, bottom: { xs: 14, md: 20 }, zIndex: 1200, alignItems: 'center' }}>
       <Zoom in={show}>
-        <Fab size="small" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} sx={{ background: palette.bgSoft, color: '#fff', border: `1px solid ${palette.border}`, '&:hover': { background: palette.violet } }} aria-label="Back to top">
+        <Fab size="small" onClick={() => (window.__lenis ? window.__lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' }))} sx={{ background: palette.bgSoft, color: 'text.primary', border: `1px solid ${palette.border}`, boxShadow: palette.cardShadow, '&:hover': { background: palette.violet, color: '#fff' } }} aria-label="Back to top">
           <KeyboardArrowUpRoundedIcon />
         </Fab>
       </Zoom>

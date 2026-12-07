@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import { palette } from '../theme';
+import { alpha, palette } from '../theme';
 
 const subjects = [
   'Business & Management', 'Computer Science', 'Nursing & Healthcare', 'Engineering', 'Law', 'Psychology',
@@ -31,7 +31,7 @@ function Row({ items, reverse, speed = 40 }) {
 export default function Marquee() {
   const half = Math.ceil(subjects.length / 2);
   return (
-    <Box sx={{ py: 5, display: 'flex', flexDirection: 'column', gap: 2, borderTop: `1px solid ${palette.border}`, borderBottom: `1px solid ${palette.border}`, background: 'rgba(124,92,255,0.03)' }}>
+    <Box sx={{ py: 5, display: 'flex', flexDirection: 'column', gap: 2, borderTop: `1px solid ${palette.border}`, borderBottom: `1px solid ${palette.border}`, background: alpha(palette.violet, 3) }}>
       <Row items={subjects.slice(0, half)} />
       <Row items={subjects.slice(half)} reverse speed={45} />
     </Box>

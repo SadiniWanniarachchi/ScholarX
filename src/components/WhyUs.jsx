@@ -11,13 +11,13 @@ import WorkspacePremiumRoundedIcon from '@mui/icons-material/WorkspacePremiumRou
 import BusinessCenterRoundedIcon from '@mui/icons-material/BusinessCenterRounded';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import { SectionHeader, Reveal, glass } from './common';
-import { palette, gradient } from '../theme';
+import { alpha, gradient, palette } from '../theme';
 
 function Tile({ icon, title, desc, color, children, sx, i }) {
   return (
     <Reveal i={i} sx={{ height: '100%' }}>
       <Box component={motion.div} whileHover={{ scale: 1.02 }} sx={{ ...glass, p: { xs: 3, md: 4 }, height: '100%', position: 'relative', overflow: 'hidden', ...sx }}>
-        <Box sx={{ position: 'absolute', width: 180, height: 180, borderRadius: '50%', background: color, filter: 'blur(90px)', opacity: 0.25, top: -60, right: -60 }} />
+        <Box sx={{ position: 'absolute', width: 180, height: 180, borderRadius: '50%', background: color, filter: 'blur(90px)', opacity: `calc(${palette.blobOpacity} * 1.6)`, top: -60, right: -60 }} />
         <Box sx={{ position: 'relative' }}>
           <Box sx={{ color, mb: 2, '& svg': { fontSize: 34 } }}>{icon}</Box>
           <Typography variant="h5" sx={{ mb: 1 }}>{title}</Typography>
@@ -46,7 +46,7 @@ export default function WhyUs() {
             <Tile i={0} icon={<ShieldRoundedIcon />} color={palette.violet} title="100% original, properly referenced" desc="Every piece is written from scratch, checked for plagiarism and AI-generated text, and referenced in your required style — APA, Harvard, MLA, IEEE, Chicago or OSCOLA.">
               <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 3 }}>
                 {['APA', 'Harvard', 'MLA', 'IEEE', 'Chicago', 'OSCOLA', 'Vancouver'].map((r) => (
-                  <Box key={r} sx={{ px: 1.6, py: 0.5, borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${palette.border}`, background: 'rgba(124,92,255,.1)' }}>{r}</Box>
+                  <Box key={r} sx={{ px: 1.6, py: 0.5, borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${palette.border}`, background: alpha(palette.violet, 10) }}>{r}</Box>
                 ))}
               </Stack>
             </Tile>
@@ -58,7 +58,7 @@ export default function WhyUs() {
             <Tile i={2} icon={<LockRoundedIcon />} color={palette.cyan} title="Strictly confidential" desc="Your identity, files and conversations stay private. We never share or resell your work." />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Tile i={3} icon={<AutorenewRoundedIcon />} color="#4ADE80" title="Free revisions" desc="Not quite right? We revise until it matches your original brief." />
+            <Tile i={3} icon={<AutorenewRoundedIcon />} color={palette.green} title="Free revisions" desc="Not quite right? We revise until it matches your original brief." />
           </Grid>
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Tile i={4} icon={<SupportAgentRoundedIcon />} color={palette.pink} title="Real humans, 24/7" desc="Talk directly with our team on WhatsApp or email, in any timezone." />

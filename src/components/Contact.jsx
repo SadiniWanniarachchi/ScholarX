@@ -8,7 +8,7 @@ import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
 import { SectionHeader, Reveal, glass } from './common';
-import { palette } from '../theme';
+import { alpha, palette } from '../theme';
 import { CONTACT } from '../config';
 
 const services = ['Assignment / Essay', 'Research Paper', 'Dissertation / Thesis', 'Data Analysis', 'Editing & Proofreading', 'Presentation', 'Other'];
@@ -86,7 +86,7 @@ export default function Contact() {
                     rel="noopener"
                     sx={{ ...glass, p: 2.5, display: 'flex', gap: 2, alignItems: 'center', textDecoration: 'none', color: 'inherit', transition: 'all .3s', '&:hover': it.href ? { borderColor: it.color, transform: 'translateX(6px)' } : {} }}
                   >
-                    <Box sx={{ width: 50, height: 50, flexShrink: 0, borderRadius: 3, display: 'grid', placeItems: 'center', color: it.color, background: `${it.color}1A` }}>{it.icon}</Box>
+                    <Box sx={{ width: 50, height: 50, flexShrink: 0, borderRadius: 3, display: 'grid', placeItems: 'center', color: it.color, background: alpha(it.color, 10) }}>{it.icon}</Box>
                     <Box sx={{ minWidth: 0 }}>
                       <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>{it.label}</Typography>
                       <Typography sx={{ fontWeight: 700, wordBreak: 'break-word' }}>{it.value}</Typography>

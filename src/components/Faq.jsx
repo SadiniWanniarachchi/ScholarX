@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Box, Container, Accordion, AccordionSummary, AccordionDetails, Typography } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import { SectionHeader, Reveal } from './common';
-import { palette } from '../theme';
+import { alpha, palette } from '../theme';
 
 const faqs = [
   ['How do I place an order?', 'Fill in the contact form below or message us on WhatsApp with your topic, academic level, word count, deadline and any guidelines. We’ll reply with a quote and timeline.'],
@@ -28,7 +28,7 @@ export default function Faq() {
               disableGutters
               elevation={0}
               sx={{
-                mb: 1.5, borderRadius: '18px !important', background: palette.card, border: `1px solid ${open === i ? 'rgba(124,92,255,.5)' : palette.border}`,
+                mb: 1.5, borderRadius: '18px !important', background: palette.card, border: `1px solid ${open === i ? alpha(palette.violet, 50) : palette.border}`,
                 transition: 'border-color .3s', '&::before': { display: 'none' },
               }}
             >

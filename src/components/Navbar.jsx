@@ -5,8 +5,12 @@ import {
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
+import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
+import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
+import { useColorScheme } from '@mui/material/styles';
+import { AnimatePresence } from 'framer-motion';
 import { motion, useScroll, useSpring } from 'framer-motion';
-import { palette, gradient } from '../theme';
+import { alpha, gradient, palette } from '../theme';
 
 const links = [
   ['Services', '#services'],
@@ -20,13 +24,41 @@ const links = [
 export function Logo() {
   return (
     <Box component="a" href="#top" sx={{ display: 'flex', alignItems: 'center', gap: 1.2, textDecoration: 'none', color: 'inherit' }}>
-      <Box sx={{ width: 40, height: 40, borderRadius: 3, background: gradient, display: 'grid', placeItems: 'center', boxShadow: '0 8px 24px -6px rgba(124,92,255,.8)' }}>
+      <Box sx={{ width: 40, height: 40, borderRadius: 3, background: gradient, display: 'grid', placeItems: 'center', boxShadow: `0 8px 24px -6px ${alpha(palette.violet, 70)}` }}>
         <AutoStoriesRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
       </Box>
-      <Typography sx={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em' }}>
+      <Typography sx={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em', color: 'text.primary' }}>
         Scholar<Box component="span" sx={{ color: palette.cyan }}>X</Box>
       </Typography>
     </Box>
+  );
+}
+
+export function ThemeToggle({ sx }) {
+  const { mode, systemMode, setMode } = useColorScheme();
+  const current = (mode === 'system' ? systemMode : mode) || 'light';
+  const isDark = current === 'dark';
+  return (
+    <IconButton
+      onClick={() => setMode(isDark ? 'light' : 'dark')}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={isDark ? 'Light mode' : 'Dark mode'}
+      sx={{ width: 44, height: 44, border: `1px solid ${palette.border}`, color: 'text.primary', background: palette.card, boxShadow: palette.cardShadow, overflow: 'hidden', '&:hover': { borderColor: palette.violet, background: palette.card }, ...sx }}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <Box
+          key={current}
+          component={motion.span}
+          initial={{ y: 18, rotate: -90, opacity: 0 }}
+          animate={{ y: 0, rotate: 0, opacity: 1 }}
+          exit={{ y: -18, rotate: 90, opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          sx={{ display: 'grid', placeItems: 'center' }}
+        >
+          {isDark ? <LightModeRoundedIcon sx={{ fontSize: 21, color: '#FFB547' }} /> : <DarkModeRoundedIcon sx={{ fontSize: 20, color: palette.violet }} />}
+        </Box>
+      </AnimatePresence>
+    </IconButton>
   );
 }
 
@@ -47,8 +79,9 @@ export default function Navbar() {
     <>
       <AppBar
         elevation={0}
+        color="transparent"
         sx={{
-          background: scrolled ? 'rgba(7,11,30,0.72)' : 'transparent',
+          background: scrolled ? palette.navBg : 'transparent',
           backdropFilter: scrolled ? 'blur(18px)' : 'none',
           borderBottom: scrolled ? `1px solid ${palette.border}` : '1px solid transparent',
           transition: 'all .35s ease',
@@ -74,6 +107,7 @@ export default function Navbar() {
                 </Button>
               ))}
             </Box>
+            <ThemeToggle sx={{ mr: { xs: 0.5, sm: 1.5 } }} />
             <Button variant="contained" href="#contact" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
               Get a Free Quote
             </Button>

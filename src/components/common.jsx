@@ -1,6 +1,6 @@
 import { Box, Typography, Chip } from '@mui/material';
 import { motion } from 'framer-motion';
-import { palette, gradientText } from '../theme';
+import { alpha, gradientText, palette } from '../theme';
 
 export const fadeUp = {
   hidden: { opacity: 0, y: 28 },
@@ -39,8 +39,8 @@ export function SectionHeader({ eyebrow, title, highlight, subtitle, align = 'ce
           fontSize: 12,
           textTransform: 'uppercase',
           color: palette.violetLight,
-          background: 'rgba(124,92,255,0.12)',
-          border: `1px solid rgba(124,92,255,0.35)`,
+          background: alpha(palette.violet, 12),
+          border: `1px solid ${alpha(palette.violet, 35)}`,
         }}
       />
       <Typography variant="h2" sx={{ fontSize: { xs: 30, sm: 38, md: 50 }, mb: 2, lineHeight: 1.15 }}>
@@ -62,5 +62,6 @@ export const glass = {
   background: palette.card,
   border: `1px solid ${palette.border}`,
   backdropFilter: { xs: 'none', md: 'blur(14px)' },
+  boxShadow: palette.cardShadow,
   borderRadius: 5,
 };

@@ -8,7 +8,7 @@ import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import PublicRoundedIcon from '@mui/icons-material/PublicRounded';
 import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
-import { palette, gradient, gradientText } from '../theme';
+import { alpha, gradient, gradientText, palette } from '../theme';
 import { glass } from './common';
 import { CONTACT } from '../config';
 
@@ -54,9 +54,9 @@ function FloatCard({ icon, title, sub, color, sx, delay = 0 }) {
       initial={{ opacity: 0, scale: 0.8 }}
       animate={{ opacity: 1, scale: 1, y: [0, -12, 0] }}
       transition={{ opacity: { delay, duration: 0.6 }, scale: { delay, duration: 0.6 }, y: { duration: 5, repeat: Infinity, ease: 'easeInOut', delay } }}
-      sx={{ ...glass, position: 'absolute', p: 1.6, pr: 2.4, display: 'flex', alignItems: 'center', gap: 1.5, boxShadow: '0 20px 50px -20px rgba(0,0,0,.6)', ...sx }}
+      sx={{ ...glass, position: 'absolute', p: 1.6, pr: 2.4, display: 'flex', alignItems: 'center', gap: 1.5, boxShadow: `0 20px 50px -20px ${palette.floatShadow}`, ...sx }}
     >
-      <Box sx={{ width: 40, height: 40, borderRadius: 2.5, display: 'grid', placeItems: 'center', background: `${color}22`, color }}>{icon}</Box>
+      <Box sx={{ width: 40, height: 40, borderRadius: 2.5, display: 'grid', placeItems: 'center', background: alpha(color, 14), color }}>{icon}</Box>
       <Box>
         <Typography sx={{ fontWeight: 700, fontSize: 14 }}>{title}</Typography>
         <Typography sx={{ color: 'text.secondary', fontSize: 12 }}>{sub}</Typography>
@@ -103,10 +103,10 @@ function HeroVisual() {
         transition={{ duration: 0.9, delay: 0.3 }}
         sx={{ position: 'absolute', top: '50%', left: '50%', width: { xs: 250, md: 300 }, ml: { xs: '-125px', md: '-150px' }, mt: { xs: '-165px', md: '-190px' }, transformStyle: 'preserve-3d' }}
       >
-        <Box sx={{ ...glass, p: 3, background: 'linear-gradient(160deg, rgba(124,92,255,.22), rgba(13,19,48,.85))', boxShadow: '0 40px 80px -30px rgba(124,92,255,.6)' }}>
+        <Box sx={{ ...glass, p: 3, background: `linear-gradient(160deg, ${alpha(palette.violet, 16)}, ${alpha(palette.bgSoft, 92)})`, boxShadow: `0 40px 80px -30px ${alpha(palette.violet, 55)}` }}>
           <Stack direction="row" spacing={1.2} sx={{ alignItems: 'center', mb: 2.5 }}>
             <Box sx={{ width: 36, height: 36, borderRadius: 2, background: gradient, display: 'grid', placeItems: 'center' }}>
-              <DescriptionRoundedIcon sx={{ fontSize: 20 }} />
+              <DescriptionRoundedIcon sx={{ fontSize: 20, color: '#fff' }} />
             </Box>
             <Box>
               <Typography sx={{ fontWeight: 700, fontSize: 14 }}>Research_Paper.docx</Typography>
@@ -120,15 +120,15 @@ function HeroVisual() {
               initial={{ width: 0 }}
               animate={{ width: `${w}%` }}
               transition={{ delay: 0.8 + i * 0.15, duration: 0.8 }}
-              sx={{ height: 8, borderRadius: 4, mb: 1.3, background: i === 0 ? gradient : 'rgba(255,255,255,0.1)' }}
+              sx={{ height: 8, borderRadius: 4, mb: 1.3, background: i === 0 ? gradient : alpha(palette.text, 10) }}
             />
           ))}
-          <Box sx={{ mt: 2.5, p: 1.5, borderRadius: 3, background: 'rgba(34,211,238,0.08)', border: '1px solid rgba(34,211,238,0.25)' }}>
+          <Box sx={{ mt: 2.5, p: 1.5, borderRadius: 3, background: alpha(palette.cyan, 8), border: `1px solid ${alpha(palette.cyan, 28)}` }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
               <Typography sx={{ fontSize: 12, fontWeight: 600 }}>Progress</Typography>
               <Typography sx={{ fontSize: 12, color: palette.cyan, fontWeight: 700 }}>Ready</Typography>
             </Box>
-            <Box sx={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,.08)', overflow: 'hidden' }}>
+            <Box sx={{ height: 6, borderRadius: 3, background: alpha(palette.text, 8), overflow: 'hidden' }}>
               <Box component={motion.div} initial={{ width: 0 }} animate={{ width: '100%' }} transition={{ delay: 1.2, duration: 2, ease: 'easeInOut' }} sx={{ height: '100%', background: gradient }} />
             </Box>
           </Box>
@@ -154,7 +154,7 @@ export default function Hero() {
           <Grid size={{ xs: 12, md: 6.5 }}>
             <Box component={motion.div} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
               sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, px: 1.6, py: 0.7, mb: 3, borderRadius: 999, ...glass }}>
-              <Box component={motion.span} animate={{ scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }} transition={{ duration: 1.6, repeat: Infinity }} sx={{ width: 8, height: 8, borderRadius: '50%', background: '#4ADE80', boxShadow: '0 0 12px #4ADE80' }} />
+              <Box component={motion.span} animate={{ scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }} transition={{ duration: 1.6, repeat: Infinity }} sx={{ width: 8, height: 8, borderRadius: '50%', background: palette.green, boxShadow: `0 0 12px ${palette.green}` }} />
               <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Online now — accepting new orders worldwide</Typography>
             </Box>
 

@@ -34,6 +34,20 @@ function Globe() {
       const th = golden * i;
       pts.push([Math.cos(th) * r, y, Math.sin(th) * r]);
     }
+    // Read the current theme colours (light / dark) from CSS variables
+    const toRgb = (hex) => {
+      const h = hex.trim().replace('#', '');
+      const n = parseInt(h.length === 3 ? h.split('').map((x) => x + x).join('') : h, 16);
+      return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+    };
+    let col = {};
+    let frame = 0;
+    const readColors = () => {
+      const cs = getComputedStyle(document.documentElement);
+      const v = (k) => toRgb(cs.getPropertyValue(`--mui-palette-brand-${k}`) || '#7C5CFF');
+      col = { violet: v('violet'), cyan: v('cyan'), dot: v('violetLight') };
+    };
+    readColors();
     const pings = Array.from({ length: 10 }, () => Math.floor(Math.random() * N));
     let rot = 0;
     let raf = 0;
@@ -41,13 +55,14 @@ function Globe() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const draw = (t) => {
+      if (++frame % 30 === 0) readColors();
       ctx.clearRect(0, 0, size, size);
       const R = size * 0.42;
       const cx = size / 2;
       const cy = size / 2;
       const glow = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.2);
-      glow.addColorStop(0, 'rgba(124,92,255,0.18)');
-      glow.addColorStop(1, 'rgba(124,92,255,0)');
+      glow.addColorStop(0, `rgba(${col.violet},0.16)`);
+      glow.addColorStop(1, `rgba(${col.violet},0)`);
       ctx.fillStyle = glow;
       ctx.fillRect(0, 0, size, size);
 
@@ -69,16 +84,16 @@ function Globe() {
           const pulse = (Math.sin(t / 400 + i) + 1) / 2;
           ctx.beginPath();
           ctx.arc(px, py, 4 + pulse * 8, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(34,211,238,${0.25 * (1 - pulse) * a})`;
+          ctx.fillStyle = `rgba(${col.cyan},${0.25 * (1 - pulse) * a})`;
           ctx.fill();
           ctx.beginPath();
           ctx.arc(px, py, 3, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(34,211,238,${a})`;
+          ctx.fillStyle = `rgba(${col.cyan},${a})`;
           ctx.fill();
         } else {
           ctx.beginPath();
           ctx.arc(px, py, 1.3, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(167,148,255,${a * 0.8})`;
+          ctx.fillStyle = `rgba(${col.dot},${a * 0.8})`;
           ctx.fill();
         }
       }
