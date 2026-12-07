@@ -36,23 +36,28 @@ export function CtaBanner() {
 
 export function FloatingButtons() {
   const [show, setShow] = useState(false);
+  const [showWa, setShowWa] = useState(false);
   useEffect(() => {
-    const f = () => setShow(window.scrollY > 600);
-    window.addEventListener('scroll', f);
+    // On phones the hero already has a WhatsApp button, so the floating one appears after scrolling a little
+    const f = () => { setShow(window.scrollY > 600); setShowWa(window.innerWidth >= 900 || window.scrollY > 450); };
+    f();
+    window.addEventListener('scroll', f, { passive: true });
     return () => window.removeEventListener('scroll', f);
   }, []);
   return (
-    <Stack spacing={1.5} sx={{ position: 'fixed', right: 20, bottom: 20, zIndex: 1200 }}>
+    <Stack spacing={1.5} sx={{ position: 'fixed', right: { xs: 14, md: 20 }, bottom: { xs: 14, md: 20 }, zIndex: 1200, alignItems: 'center' }}>
       <Zoom in={show}>
         <Fab size="small" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} sx={{ background: palette.bgSoft, color: '#fff', border: `1px solid ${palette.border}`, '&:hover': { background: palette.violet } }} aria-label="Back to top">
           <KeyboardArrowUpRoundedIcon />
         </Fab>
       </Zoom>
-      <Fab component={motion.a} href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener"
+<Zoom in={showWa}>
+              <Fab component={motion.a} href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener"
         animate={{ boxShadow: ['0 0 0 0 rgba(37,211,102,.6)', '0 0 0 16px rgba(37,211,102,0)'] }} transition={{ duration: 1.8, repeat: Infinity }}
-        sx={{ background: '#25D366', color: '#fff', '&:hover': { background: '#1ebe5a' } }} aria-label="Chat on WhatsApp">
+        sx={{ width: { xs: 50, md: 56 }, height: { xs: 50, md: 56 }, background: '#25D366', color: '#fff', '&:hover': { background: '#1ebe5a' } }} aria-label="Chat on WhatsApp">
         <WhatsAppIcon />
       </Fab>
+      </Zoom>
     </Stack>
   );
 }

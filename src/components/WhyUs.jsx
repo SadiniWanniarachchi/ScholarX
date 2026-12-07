@@ -16,7 +16,7 @@ import { palette, gradient } from '../theme';
 function Tile({ icon, title, desc, color, children, sx, i }) {
   return (
     <Reveal i={i} sx={{ height: '100%' }}>
-      <Box component={motion.div} whileHover={{ scale: 1.02 }} sx={{ ...glass, p: 4, height: '100%', position: 'relative', overflow: 'hidden', ...sx }}>
+      <Box component={motion.div} whileHover={{ scale: 1.02 }} sx={{ ...glass, p: { xs: 3, md: 4 }, height: '100%', position: 'relative', overflow: 'hidden', ...sx }}>
         <Box sx={{ position: 'absolute', width: 180, height: 180, borderRadius: '50%', background: color, filter: 'blur(90px)', opacity: 0.25, top: -60, right: -60 }} />
         <Box sx={{ position: 'relative' }}>
           <Box sx={{ color, mb: 2, '& svg': { fontSize: 34 } }}>{icon}</Box>
@@ -37,7 +37,7 @@ const levels = [
 
 export default function WhyUs() {
   return (
-    <Box id="why" sx={{ py: { xs: 10, md: 14 }, position: 'relative' }}>
+    <Box id="why" sx={{ py: { xs: 8, md: 14 }, position: 'relative' }}>
       <Container maxWidth="lg">
         <SectionHeader eyebrow="Why ScholarX" title="Built on quality," highlight="trust & speed" subtitle="Everything you need from an academic partner — and nothing you don’t." />
 
@@ -71,7 +71,7 @@ export default function WhyUs() {
             <Grid key={l.title} size={{ xs: 12, md: 4 }}>
               <Reveal i={i} sx={{ height: '100%' }}>
                 <Box sx={{ p: '1px', borderRadius: 5, background: i === 1 ? gradient : palette.border, height: '100%' }}>
-                  <Box sx={{ p: 4, borderRadius: 5, background: palette.bgSoft, height: '100%' }}>
+                  <Box sx={{ p: { xs: 3, md: 4 }, borderRadius: 5, background: palette.bgSoft, height: '100%' }}>
                     <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 2.5 }}>
                       <Box sx={{ width: 44, height: 44, borderRadius: 3, display: 'grid', placeItems: 'center', background: gradient }}>{l.icon}</Box>
                       <Typography variant="h5">{l.title}</Typography>

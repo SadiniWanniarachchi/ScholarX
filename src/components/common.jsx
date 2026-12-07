@@ -3,11 +3,11 @@ import { motion } from 'framer-motion';
 import { palette, gradientText } from '../theme';
 
 export const fadeUp = {
-  hidden: { opacity: 0, y: 40 },
+  hidden: { opacity: 0, y: 28 },
   show: (i = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.7, delay: i * 0.1, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.6, delay: Math.min(i * 0.08, 0.4), ease: [0.22, 1, 0.36, 1] },
   }),
 };
 
@@ -18,7 +18,7 @@ export function Reveal({ children, i = 0, ...rest }) {
       variants={fadeUp}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 0.15, margin: '0px 0px -40px 0px' }}
       custom={i}
       {...rest}
     >
@@ -43,14 +43,14 @@ export function SectionHeader({ eyebrow, title, highlight, subtitle, align = 'ce
           border: `1px solid rgba(124,92,255,0.35)`,
         }}
       />
-      <Typography variant="h2" sx={{ fontSize: { xs: 34, md: 50 }, mb: 2 }}>
+      <Typography variant="h2" sx={{ fontSize: { xs: 30, sm: 38, md: 50 }, mb: 2, lineHeight: 1.15 }}>
         {title}{' '}
         <Box component="span" sx={gradientText}>
           {highlight}
         </Box>
       </Typography>
       {subtitle && (
-        <Typography color="text.secondary" sx={{ fontSize: { xs: 16, md: 18 }, lineHeight: 1.7 }}>
+        <Typography color="text.secondary" sx={{ fontSize: { xs: 15.5, md: 18 }, lineHeight: 1.7 }}>
           {subtitle}
         </Typography>
       )}
@@ -61,6 +61,6 @@ export function SectionHeader({ eyebrow, title, highlight, subtitle, align = 'ce
 export const glass = {
   background: palette.card,
   border: `1px solid ${palette.border}`,
-  backdropFilter: 'blur(14px)',
+  backdropFilter: { xs: 'none', md: 'blur(14px)' },
   borderRadius: 5,
 };

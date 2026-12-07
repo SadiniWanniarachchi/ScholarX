@@ -14,7 +14,7 @@ function Row({ items, reverse, speed = 40 }) {
         <Box
           key={k}
           aria-hidden={k === 1}
-          sx={{ display: 'flex', gap: 2, pr: 2, flexShrink: 0, animation: `${reverse ? 'marqueeR' : 'marquee'} ${speed}s linear infinite` }}
+          sx={{ display: 'flex', gap: 2, pr: 2, flexShrink: 0, willChange: 'transform', animation: `${reverse ? 'marqueeR' : 'marquee'} ${speed}s linear infinite` }}
         >
           {items.map((s) => (
             <Box key={s} sx={{ px: 3, py: 1.5, borderRadius: 999, whiteSpace: 'nowrap', border: `1px solid ${palette.border}`, background: palette.card, display: 'flex', alignItems: 'center', gap: 1.2 }}>

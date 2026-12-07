@@ -21,7 +21,7 @@ export default function Process() {
   const width = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
 
   return (
-    <Box id="process" sx={{ py: { xs: 10, md: 14 } }}>
+    <Box id="process" sx={{ py: { xs: 8, md: 14 } }}>
       <Container maxWidth="lg">
         <SectionHeader eyebrow="How it works" title="Four simple steps to" highlight="peace of mind" subtitle="A transparent process designed around busy students and professionals." />
         <Box ref={ref} sx={{ position: 'relative' }}>

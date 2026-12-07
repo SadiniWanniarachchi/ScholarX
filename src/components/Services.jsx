@@ -34,7 +34,7 @@ function ServiceCard({ s, i }) {
         sx={{
           ...glass,
           height: '100%',
-          p: 4,
+          p: { xs: 3, md: 4 },
           position: 'relative',
           overflow: 'hidden',
           cursor: 'default',
@@ -64,7 +64,7 @@ function ServiceCard({ s, i }) {
 
 export default function Services() {
   return (
-    <Box id="services" sx={{ py: { xs: 10, md: 14 }, position: 'relative' }}>
+    <Box id="services" sx={{ py: { xs: 8, md: 14 }, position: 'relative' }}>
       <Container maxWidth="lg">
         <SectionHeader
           eyebrow="What we do"

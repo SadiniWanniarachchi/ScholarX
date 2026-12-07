@@ -17,7 +17,7 @@ const faqs = [
 export default function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <Box id="faq" sx={{ py: { xs: 10, md: 14 } }}>
+    <Box id="faq" sx={{ py: { xs: 8, md: 14 } }}>
       <Container maxWidth="md">
         <SectionHeader eyebrow="FAQ" title="Questions?" highlight="We’ve got answers" />
         {faqs.map(([q, a], i) => (

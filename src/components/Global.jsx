@@ -15,7 +15,7 @@ function Globe() {
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let size = 0;
     const resize = () => {
       size = canvas.clientWidth;
@@ -24,9 +24,8 @@ function Globe() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
-    window.addEventListener('resize', resize);
 
-    const N = 900;
+    const N = window.innerWidth < 600 ? 600 : 900;
     const pts = [];
     const golden = Math.PI * (3 - Math.sqrt(5));
     for (let i = 0; i < N; i++) {
@@ -37,7 +36,8 @@ function Globe() {
     }
     const pings = Array.from({ length: 10 }, () => Math.floor(Math.random() * N));
     let rot = 0;
-    let raf;
+    let raf = 0;
+    let visible = false;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const draw = (t) => {
@@ -83,17 +83,24 @@ function Globe() {
         }
       }
       if (!reduce) rot += 0.003;
-      raf = requestAnimationFrame(draw);
+      raf = visible ? requestAnimationFrame(draw) : 0;
     };
-    raf = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+    // Only animate while the globe is on screen
+    const io = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(draw);
+    });
+    io.observe(canvas);
+    const onResize = () => { resize(); if (!raf) raf = requestAnimationFrame(draw); };
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => { io.disconnect(); cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); };
   }, []);
   return <Box component="canvas" ref={ref} sx={{ width: '100%', maxWidth: 480, aspectRatio: '1', display: 'block', mx: 'auto' }} />;
 }
 
 export default function Global() {
   return (
-    <Box id="global" sx={{ py: { xs: 10, md: 14 }, position: 'relative', overflow: 'hidden' }}>
+    <Box id="global" sx={{ py: { xs: 8, md: 14 }, position: 'relative', overflow: 'hidden' }}>
       <Container maxWidth="lg">
         <Grid container spacing={6} sx={{ alignItems: "center" }}>
           <Grid size={{ xs: 12, md: 6 }}>

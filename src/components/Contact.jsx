@@ -2,15 +2,13 @@ import { useState } from 'react';
 import {
   Box, Container, Grid, Typography, TextField, MenuItem, Button, Stack, Snackbar, Alert, CircularProgress,
 } from '@mui/material';
-import { motion } from 'framer-motion';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
 import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
-import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
 import { SectionHeader, Reveal, glass } from './common';
-import { palette, gradient } from '../theme';
+import { palette } from '../theme';
 import { CONTACT } from '../config';
 
 const services = ['Assignment / Essay', 'Research Paper', 'Dissertation / Thesis', 'Data Analysis', 'Editing & Proofreading', 'Presentation', 'Other'];
@@ -70,11 +68,10 @@ export default function Contact() {
     { icon: <PhoneRoundedIcon />, label: 'Mobile (call)', value: CONTACT.mobileDisplay, href: `tel:${CONTACT.mobile}`, color: palette.violetLight },
     CONTACT.email && { icon: <EmailRoundedIcon />, label: 'Email', value: CONTACT.email, href: `mailto:${CONTACT.email}`, color: palette.cyan },
     { icon: <AccessTimeRoundedIcon />, label: 'Availability', value: '24/7 · All timezones', color: palette.amber },
-    { icon: <PlaceRoundedIcon />, label: 'Based in', value: CONTACT.location, color: palette.pink },
   ].filter(Boolean);
 
   return (
-    <Box id="contact" sx={{ py: { xs: 10, md: 14 }, position: 'relative' }}>
+    <Box id="contact" sx={{ py: { xs: 8, md: 14 }, position: 'relative' }}>
       <Container maxWidth="lg">
         <SectionHeader eyebrow="Contact us" title="Let’s talk about" highlight="your project" subtitle="Share your requirements and get a free, no-obligation quote. We usually reply within minutes." />
         <Grid container spacing={4}>
@@ -97,18 +94,6 @@ export default function Contact() {
                   </Box>
                 </Reveal>
               ))}
-              <Reveal i={4}>
-                <Box sx={{ p: 3, borderRadius: 5, background: gradient, position: 'relative', overflow: 'hidden' }}>
-                  <Box component={motion.div} animate={{ rotate: 360 }} transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-                    sx={{ position: 'absolute', width: 200, height: 200, right: -70, top: -70, borderRadius: '40%', background: 'rgba(255,255,255,.15)' }} />
-                  <Typography variant="h6" sx={{ position: 'relative', mb: 1 }}>Fastest reply?</Typography>
-                  <Typography sx={{ position: 'relative', mb: 2, opacity: 0.9 }}>Message us on WhatsApp — send screenshots or files directly.</Typography>
-                  <Button href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" startIcon={<WhatsAppIcon />}
-                    sx={{ position: 'relative', background: '#fff', color: '#111', '&:hover': { background: '#f1f1f1' } }}>
-                    Open WhatsApp
-                  </Button>
-                </Box>
-              </Reveal>
             </Stack>
           </Grid>
 
