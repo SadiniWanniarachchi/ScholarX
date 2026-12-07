@@ -66,13 +66,13 @@ export default function Footer() {
     <Box component="footer" sx={{ borderTop: `1px solid ${palette.border}`, pt: 8, pb: 4, mt: 6 }}>
       <Container maxWidth="lg">
         <Grid container spacing={5}>
-          <Grid size={{ xs: 12, md: 5 }}>
+          <Grid size={{ xs: 12, md: 4.5 }}>
             <Logo />
             <Typography color="text.secondary" sx={{ mt: 2, maxWidth: 360, lineHeight: 1.7 }}>
               Academic research and writing support for students and professionals around the world.
             </Typography>
             <Stack direction="row" spacing={1} sx={{ mt: 3 }}>
-              {[[<FacebookRoundedIcon key="f" />, CONTACT.socials.facebook, 'Facebook'], [<InstagramIcon key="i" />, CONTACT.socials.instagram, 'Instagram'], [<LinkedInIcon key="l" />, CONTACT.socials.linkedin, 'LinkedIn'], [<WhatsAppIcon key="w" />, `https://wa.me/${CONTACT.whatsapp}`, 'WhatsApp']].map(([icon, href, label]) => (
+              {[[<FacebookRoundedIcon key="f" />, CONTACT.socials.facebook, 'Facebook'], [<InstagramIcon key="i" />, CONTACT.socials.instagram, 'Instagram'], [<LinkedInIcon key="l" />, CONTACT.socials.linkedin, 'LinkedIn'], [<WhatsAppIcon key="w" />, `https://wa.me/${CONTACT.whatsapp}`, 'WhatsApp']].filter(([, href]) => href).map(([icon, href, label]) => (
                 <IconButton key={label} href={href} target="_blank" rel="noopener" aria-label={label} sx={{ border: `1px solid ${palette.border}`, color: 'text.secondary', '&:hover': { color: '#fff', background: gradient } }}>{icon}</IconButton>
               ))}
             </Stack>
@@ -87,19 +87,20 @@ export default function Footer() {
               </Stack>
             </Grid>
           ))}
-          <Grid size={{ xs: 12, md: 2 }}>
+          <Grid size={{ xs: 12, md: 2.5 }}>
             <Typography sx={{ fontWeight: 700, mb: 2 }}>Contact</Typography>
             <Stack spacing={1.2}>
-              <Link href={`mailto:${CONTACT.email}`} underline="none" sx={{ color: 'text.secondary', wordBreak: 'break-all' }}>{CONTACT.email}</Link>
-              <Typography color="text.secondary">{CONTACT.phoneDisplay}</Typography>
+              <Link href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" underline="none" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', '&:hover': { color: '#25D366' } }}>WhatsApp: {CONTACT.whatsappDisplay}</Link>
+              <Link href={`tel:${CONTACT.mobile}`} underline="none" sx={{ color: 'text.secondary', whiteSpace: 'nowrap', '&:hover': { color: palette.cyan } }}>Mobile: {CONTACT.mobileDisplay}</Link>
+              {CONTACT.email && <Link href={`mailto:${CONTACT.email}`} underline="none" sx={{ color: 'text.secondary', wordBreak: 'break-all' }}>{CONTACT.email}</Link>}
             </Stack>
           </Grid>
         </Grid>
         <Typography color="text.secondary" sx={{ fontSize: 12, mt: 6, lineHeight: 1.7, opacity: 0.7 }}>
-          Disclaimer: Work provided by XcholarX is intended for research, reference and learning purposes. Clients are responsible for using it in line with their institution’s academic integrity policies.
+          Disclaimer: Work provided by ScholarX is intended for research, reference and learning purposes. Clients are responsible for using it in line with their institution’s academic integrity policies.
         </Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', mt: 3, pt: 3, borderTop: `1px solid ${palette.border}` }}>
-          <Typography color="text.secondary" sx={{ fontSize: 14 }}>© {new Date().getFullYear()} XcholarX. All rights reserved.</Typography>
+          <Typography color="text.secondary" sx={{ fontSize: 14 }}>© {new Date().getFullYear()} ScholarX. All rights reserved.</Typography>
           <Typography color="text.secondary" sx={{ fontSize: 14 }}>Made with care for students worldwide 🌍</Typography>
         </Stack>
       </Container>

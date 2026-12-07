@@ -5,6 +5,7 @@ import {
 import { motion } from 'framer-motion';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
+import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
 import PlaceRoundedIcon from '@mui/icons-material/PlaceRounded';
 import SendRoundedIcon from '@mui/icons-material/SendRounded';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
@@ -25,7 +26,7 @@ export default function Contact() {
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
 
   const summary = () =>
-    `New order enquiry — XcholarX\n\nName: ${f.name}\nEmail: ${f.email}\nWhatsApp: ${f.whatsapp}\nCountry: ${f.country}\nService: ${f.service}\nLevel: ${f.level}\nDeadline: ${f.deadline}\nWord count: ${f.words}\n\nDetails:\n${f.details}`;
+    `New order enquiry — ScholarX\n\nName: ${f.name}\nEmail: ${f.email}\nWhatsApp: ${f.whatsapp}\nCountry: ${f.country}\nService: ${f.service}\nLevel: ${f.level}\nDeadline: ${f.deadline}\nWord count: ${f.words}\n\nDetails:\n${f.details}`;
 
   const validate = () => {
     const e = {};
@@ -52,8 +53,10 @@ export default function Contact() {
       } catch {
         setToast({ type: 'error', msg: 'Something went wrong. Please try WhatsApp instead.' });
       } finally { setLoading(false); }
-    } else {
+    } else if (CONTACT.email) {
       window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(`Quote request: ${f.service}`)}&body=${encodeURIComponent(summary())}`;
+    } else {
+      window.open(`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(summary())}`, '_blank', 'noopener');
     }
   };
 
@@ -63,11 +66,12 @@ export default function Contact() {
   };
 
   const info = [
-    { icon: <WhatsAppIcon />, label: 'WhatsApp', value: CONTACT.phoneDisplay, href: `https://wa.me/${CONTACT.whatsapp}`, color: '#25D366' },
-    { icon: <EmailRoundedIcon />, label: 'Email', value: CONTACT.email, href: `mailto:${CONTACT.email}`, color: palette.cyan },
+    { icon: <WhatsAppIcon />, label: 'WhatsApp (chat)', value: CONTACT.whatsappDisplay, href: `https://wa.me/${CONTACT.whatsapp}`, color: '#25D366' },
+    { icon: <PhoneRoundedIcon />, label: 'Mobile (call)', value: CONTACT.mobileDisplay, href: `tel:${CONTACT.mobile}`, color: palette.violetLight },
+    CONTACT.email && { icon: <EmailRoundedIcon />, label: 'Email', value: CONTACT.email, href: `mailto:${CONTACT.email}`, color: palette.cyan },
     { icon: <AccessTimeRoundedIcon />, label: 'Availability', value: '24/7 · All timezones', color: palette.amber },
     { icon: <PlaceRoundedIcon />, label: 'Based in', value: CONTACT.location, color: palette.pink },
-  ];
+  ].filter(Boolean);
 
   return (
     <Box id="contact" sx={{ py: { xs: 10, md: 14 }, position: 'relative' }}>

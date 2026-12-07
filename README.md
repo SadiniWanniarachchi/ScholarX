@@ -1,6 +1,6 @@
 <div align="center">
 
-# XcholarX
+# ScholarX
 
 **A modern, animated landing page for an academic support service.**
 
@@ -12,13 +12,13 @@ Built with React, Vite, Material UI and Framer Motion.
 ![Framer Motion](https://img.shields.io/badge/Framer_Motion-15-0055FF?logo=framer&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)
 
-![XcholarX hero section](docs/screenshots/hero.png)
+![ScholarX hero section](docs/screenshots/hero.png)
 
 </div>
 
 ## About
 
-XcholarX is a single-page marketing website for an academic support service that works with undergraduate, postgraduate and professional students worldwide. Visitors can browse the services, see how the process works, read the FAQ and request a free quote by form, email or WhatsApp.
+ScholarX is a single-page marketing website for an academic support service that works with undergraduate, postgraduate and professional students worldwide. Visitors can browse the services, see how the process works, read the FAQ and request a free quote by form, email or WhatsApp.
 
 The design uses a deep midnight background with violet, cyan and amber accents, glass-style cards, an animated aurora backdrop and scroll-triggered reveals.
 
@@ -45,7 +45,7 @@ The design uses a deep midnight background with violet, cyan and amber accents, 
 
 ![Process section](docs/screenshots/process.png)
 
-### Why XcholarX
+### Why ScholarX
 
 ![Why Us section](docs/screenshots/why.png)
 
@@ -82,8 +82,8 @@ The design uses a deep midnight background with violet, cyan and amber accents, 
 You need Node.js and npm installed.
 
 ```bash
-git clone https://github.com/SadiniWanniarachchi/xcholarx.git
-cd xcholarx
+git clone https://github.com/SadiniWanniarachchi/ScholarX.git
+cd ScholarX
 npm install
 npm run dev
 ```
@@ -105,13 +105,15 @@ All contact details live in one file, `src/config.js`:
 
 ```js
 export const CONTACT = {
-  brand: 'XcholarX',
-  email: 'you@example.com',
-  whatsapp: '94XXXXXXXXX',        // country code + number, no "+" or spaces
-  phoneDisplay: '+94 XX XXX XXXX',
-  location: 'Colombo, Sri Lanka · Serving students worldwide',
-  formspreeId: '',                // optional
-  socials: { facebook: '#', instagram: '#', linkedin: '#' },
+  brand: 'ScholarX',
+  email: '',                        // leave '' to hide email on the site
+  whatsapp: '94725622773',          // country code + number, no "+" or leading 0
+  whatsappDisplay: '+94 72 562 2773',
+  mobile: '+94766308515',
+  mobileDisplay: '+94 76 630 8515',
+  location: 'Sri Lanka · Serving students worldwide',
+  formspreeId: '',                  // optional
+  socials: { facebook: '', instagram: '', linkedin: '' }, // '' hides the icon
 };
 ```
 
@@ -122,7 +124,7 @@ export const CONTACT = {
 ## Project structure
 
 ```
-xcholarx/
+ScholarX/
 ├── public/
 │   └── favicon.svg
 ├── src/

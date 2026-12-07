@@ -39,7 +39,7 @@ export default function WhyUs() {
   return (
     <Box id="why" sx={{ py: { xs: 10, md: 14 }, position: 'relative' }}>
       <Container maxWidth="lg">
-        <SectionHeader eyebrow="Why XcholarX" title="Built on quality," highlight="trust & speed" subtitle="Everything you need from an academic partner — and nothing you don’t." />
+        <SectionHeader eyebrow="Why ScholarX" title="Built on quality," highlight="trust & speed" subtitle="Everything you need from an academic partner — and nothing you don’t." />
 
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, md: 7 }}>
@@ -94,7 +94,7 @@ export default function WhyUs() {
           <Typography sx={{ fontFamily: '"Space Grotesk"', fontSize: { xs: 22, md: 28 }, lineHeight: 1.5, fontWeight: 500 }}>
             Our promise is simple: careful research, honest communication and work you can learn from.
           </Typography>
-          <Typography color="text.secondary" sx={{ mt: 2 }}>— The XcholarX Team</Typography>
+          <Typography color="text.secondary" sx={{ mt: 2 }}>— The ScholarX Team</Typography>
         </Reveal>
       </Container>
     </Box>

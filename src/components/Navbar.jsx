@@ -24,7 +24,7 @@ export function Logo() {
         <AutoStoriesRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
       </Box>
       <Typography sx={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em' }}>
-        Xcholar<Box component="span" sx={{ color: palette.cyan }}>X</Box>
+        Scholar<Box component="span" sx={{ color: palette.cyan }}>X</Box>
       </Typography>
     </Box>
   );

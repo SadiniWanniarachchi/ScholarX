@@ -144,7 +144,7 @@ function HeroVisual() {
 }
 
 export default function Hero() {
-  const wa = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent('Hi XcholarX! I need help with an assignment.')}`;
+  const wa = `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent('Hi ScholarX! I need help with an assignment.')}`;
   return (
     <Box id="top" sx={{ position: 'relative', pt: { xs: 16, md: 20 }, pb: { xs: 10, md: 14 }, overflow: 'hidden' }}>
       {/* grid background */}
@@ -173,7 +173,7 @@ export default function Hero() {
 
             <Typography component={motion.p} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.25 }}
               color="text.secondary" sx={{ fontSize: { xs: 17, md: 19 }, lineHeight: 1.7, mb: 4, maxWidth: 560 }}>
-              XcholarX is your academic research partner. Undergraduate, postgraduate or professional — our subject specialists deliver well-researched, properly referenced work, on time, wherever you are in the world.
+              ScholarX is your academic research partner. Undergraduate, postgraduate or professional — our subject specialists deliver well-researched, properly referenced work, on time, wherever you are in the world.
             </Typography>
 
             <Stack component={motion.div} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.4 }}

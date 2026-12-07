@@ -1,6 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 
-// XcholarX palette — deep midnight base, electric violet primary, cyan + amber accents
+// ScholarX palette — deep midnight base, electric violet primary, cyan + amber accents
 export const palette = {
   bg: '#070B1E',
   bgSoft: '#0D1330',
