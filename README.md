@@ -1,85 +1,146 @@
 <div align="center">
 
+<img src="public/favicon.svg" alt="ScholarX logo" width="72" />
+
 # ScholarX
 
-**A modern, animated landing page for an academic support service.**
+**Expert assignment and research help for students worldwide.**
 
-Built with React, Vite, Material UI and Framer Motion.
+A modern, animated website for an academic support service, with light and dark modes, smooth scrolling and a WhatsApp-first contact flow.
+
+[**🌐 Live site**](https://scholarx-assignments.vercel.app) · [Features](#-features) · [Screenshots](#-screenshots) · [Getting started](#-getting-started) · [Deployment](#-deployment)
 
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 ![MUI](https://img.shields.io/badge/Material_UI-9-007FFF?logo=mui&logoColor=white)
 ![Framer Motion](https://img.shields.io/badge/Framer_Motion-15-0055FF?logo=framer&logoColor=white)
+![Lenis](https://img.shields.io/badge/Lenis-smooth_scroll-111111)
 ![Vercel](https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white)
 
-![ScholarX hero section](docs/screenshots/hero.png)
+<br />
+
+![ScholarX in light and dark mode](docs/screenshots/modes.png)
 
 </div>
 
-## About
+---
 
-ScholarX is a single-page marketing website for an academic support service that works with undergraduate, postgraduate and professional students worldwide. Visitors can browse the services, see how the process works, read the FAQ and request a free quote by form, email or WhatsApp.
+## 📖 About
 
-The design uses a deep midnight background with violet, cyan and amber accents, glass-style cards, an animated aurora backdrop and scroll-triggered reveals.
+**ScholarX** helps undergraduate, postgraduate and professional students with assignments, research papers, dissertations, data analysis, editing and presentations, in any subject and from any country.
 
-## Features
+This repository holds the ScholarX website: a single-page site where visitors can explore the services, see how ordering works, read the FAQ and request a free quote straight from the page or on WhatsApp.
 
-- **Animated hero** with a rotating headline, floating feature chips and quick stats
-- **Six service cards** covering assignments, research papers, dissertations, data analysis, editing and presentations
-- **Four-step process timeline** from brief to delivery
-- **Why Us grid** highlighting originality, deadlines, confidentiality and revisions
-- **Worldwide section** with an animated dotted globe and country chips
-- **FAQ accordion** for common questions
-- **Quote request form** with service, academic level, deadline and word count fields
-- **WhatsApp integration** through a floating chat button and a "send via WhatsApp" option on the form
-- **Fully responsive** layout with a mobile drawer menu
-- **Scroll progress bar**, cursor glow and back-to-top button
+## ✨ Features
 
-## Screenshots
+### Design
+- 🌗 **Light and dark mode**: light mode (white with blue and ash tones) is the default. A ☀️ / 🌙 button in the navbar switches modes, and the visitor's choice is remembered.
+- 🎨 **One colour system**: every colour for both modes lives in `src/theme.js`, so the whole site changes from one file.
+- 🧊 **Modern UI**: rounded cards, soft shadows in light mode, glass cards in dark mode, gradient headings and a dotted globe.
 
-### Services
+### Motion
+- 🧈 **Smooth scrolling** on mouse and trackpad with [Lenis](https://lenis.darkroom.engineering). Phones keep their native scrolling.
+- 🎬 **Animations**: rotating hero headline, 3D tilt card that follows the cursor, floating badges, scroll-reveal sections, an auto-scrolling subject strip and a scroll progress bar.
+- ♿ **Respects "reduce motion"** settings on the visitor's device.
 
-![Services section](docs/screenshots/services.png)
+### Content
+- 🏠 **Hero** with headline, call-to-action buttons and quick highlights
+- 📚 **6 services**: assignments & essays, research papers, dissertations & theses, data analysis, editing & proofreading, presentations
+- 🪜 **4-step process** from brief to delivery
+- 🛡️ **Why ScholarX**: originality, deadlines, confidentiality, free revisions, 24/7 support, plus undergraduate, postgraduate and professional levels
+- 🌍 **Worldwide section** with an animated globe and country list
+- ❓ **FAQ** accordion
+- 📝 **Free quote form** (name, email, WhatsApp, country, service, level, deadline, word count, details)
 
-### How it works
+### Contact
+- 💬 **WhatsApp chat** from the hero, contact cards, footer and a floating button: one tap opens a chat with **+94 72 562 2773**
+- 📲 **"Send via WhatsApp"**: sends the filled-in quote form as a ready-made WhatsApp message
+- 📞 **Tap to call** on **+94 76 630 8515**
 
-![Process section](docs/screenshots/process.png)
+### Performance and mobile
+- 📱 **Responsive** from 320px phones to large desktops, with a slide-in mobile menu
+- ⚡ **Lighter on phones**: background effects are toned down, the globe pauses when it is off screen and the cursor glow only runs on desktop
 
-### Why ScholarX
+## 📸 Screenshots
 
-![Why Us section](docs/screenshots/why.png)
+<table>
+  <tr>
+    <th width="50%">☀️ Light mode</th>
+    <th width="50%">🌙 Dark mode</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Hero</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/hero.png" alt="Hero, light mode" /></td>
+    <td><img src="docs/screenshots/hero-dark.png" alt="Hero, dark mode" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Services</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/services.png" alt="Services, light mode" /></td>
+    <td><img src="docs/screenshots/services-dark.png" alt="Services, dark mode" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>How it works</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/process.png" alt="Process, light mode" /></td>
+    <td><img src="docs/screenshots/process-dark.png" alt="Process, dark mode" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Why ScholarX</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/why.png" alt="Why ScholarX, light mode" /></td>
+    <td><img src="docs/screenshots/why-dark.png" alt="Why ScholarX, dark mode" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Worldwide service</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/global.png" alt="Worldwide, light mode" /></td>
+    <td><img src="docs/screenshots/global-dark.png" alt="Worldwide, dark mode" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>FAQ</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/faq.png" alt="FAQ, light mode" /></td>
+    <td><img src="docs/screenshots/faq-dark.png" alt="FAQ, dark mode" /></td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><b>Contact and quote form</b></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/contact.png" alt="Contact, light mode" /></td>
+    <td><img src="docs/screenshots/contact-dark.png" alt="Contact, dark mode" /></td>
+  </tr>
+</table>
 
-### Worldwide service
+### 📱 Mobile
 
-![Global section](docs/screenshots/global.png)
+<p align="center">
+  <img src="docs/screenshots/mobile-both.png" alt="Mobile view in light and dark mode" width="560" />
+</p>
 
-### FAQ
-
-![FAQ section](docs/screenshots/faq.png)
-
-### Contact and quote form
-
-![Contact section](docs/screenshots/contact.png)
-
-### Mobile
-
-<img src="docs/screenshots/mobile.png" alt="Mobile view" width="320" />
-
-## Tech stack
+## 🛠 Tech stack
 
 | Layer | Tool |
 | --- | --- |
-| UI library | React 19 |
-| Build tool | Vite 8 |
-| Components | Material UI 9 with Emotion |
+| UI library | [React 19](https://react.dev) |
+| Build tool | [Vite 8](https://vite.dev) |
+| Components and theming | [Material UI 9](https://mui.com) with Emotion and CSS-variable colour schemes |
 | Icons | MUI Icons |
-| Animation | Framer Motion |
+| Animation | [Framer Motion](https://motion.dev) |
+| Smooth scrolling | [Lenis](https://github.com/darkroomengineering/lenis) |
 | Linting | oxlint |
-| Hosting | Vercel |
+| Hosting | [Vercel](https://vercel.com) |
 
-## Getting started
+## 🚀 Getting started
 
-You need Node.js and npm installed.
+You need [Node.js](https://nodejs.org) (LTS) and npm.
 
 ```bash
 git clone https://github.com/SadiniWanniarachchi/ScholarX.git
@@ -88,79 +149,108 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173.
+Then open **http://localhost:5173**.
 
 ### Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Start the development server |
+| `npm run dev` | Start the development server with live reload |
 | `npm run build` | Build for production into `dist/` |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run oxlint |
 
-## Configuration
+## ⚙️ Configuration
 
-All contact details live in one file, `src/config.js`:
+### Contact details: `src/config.js`
+
+Every phone number, link and contact option on the site comes from this one file:
 
 ```js
 export const CONTACT = {
   brand: 'ScholarX',
-  email: '',                        // leave '' to hide email on the site
-  whatsapp: '94725622773',          // country code + number, no "+" or leading 0
+  email: '',                          // leave '' to hide email on the site
+  whatsapp: '94725622773',            // country code + number, no "+" or leading 0
   whatsappDisplay: '+94 72 562 2773',
-  mobile: '+94766308515',
+  mobile: '+94766308515',             // used for tap-to-call
   mobileDisplay: '+94 76 630 8515',
   location: 'Sri Lanka · Serving students worldwide',
-  formspreeId: '',                  // optional
+  formspreeId: '',                    // optional, see below
   socials: { facebook: '', instagram: '', linkedin: '' }, // '' hides the icon
 };
 ```
 
-**Contact form:** if `formspreeId` is set to a [Formspree](https://formspree.io) form ID, submissions are sent straight to your inbox. If it is left empty, the form opens the visitor's email app with the details filled in.
+### How the quote form is sent
 
-**Colours and fonts:** edit `src/theme.js` to change the palette, gradients and typography.
+| Setup | What "Send request" does |
+| --- | --- |
+| `formspreeId` set | Sends the form to your inbox through [Formspree](https://formspree.io) |
+| `email` set, no `formspreeId` | Opens the visitor's email app with the details filled in |
+| Neither set (current) | Opens WhatsApp with the details as a message |
 
-## Project structure
+"Send via WhatsApp" always opens WhatsApp with the form details.
+
+### Colours: `src/theme.js`
+
+Colours are grouped into `tokens.light` and `tokens.dark`. Change a value there and it updates everywhere in that mode. Light mode is the default; to change that, edit `defaultMode` in `src/main.jsx`.
+
+## 📁 Project structure
 
 ```
 ScholarX/
+├── docs/screenshots/       # README images (light and dark)
 ├── public/
 │   └── favicon.svg
 ├── src/
 │   ├── components/
-│   │   ├── Navbar.jsx      # Top navigation and mobile drawer
-│   │   ├── Hero.jsx        # Headline, CTAs, stats
+│   │   ├── Navbar.jsx      # Navigation, mobile drawer, light/dark toggle
+│   │   ├── Hero.jsx        # Headline, call-to-action buttons, highlights
 │   │   ├── Marquee.jsx     # Scrolling subject strip
 │   │   ├── Services.jsx    # Service cards
 │   │   ├── Process.jsx     # Four-step timeline
-│   │   ├── WhyUs.jsx       # Benefits grid
-│   │   ├── Global.jsx      # Globe and countries
-│   │   ├── Faq.jsx         # Accordion
+│   │   ├── WhyUs.jsx       # Benefits and academic levels
+│   │   ├── Global.jsx      # Animated globe and countries
+│   │   ├── Faq.jsx         # FAQ accordion
 │   │   ├── Contact.jsx     # Contact cards and quote form
 │   │   ├── Footer.jsx      # Footer, CTA banner, floating buttons
-│   │   └── common.jsx      # Shared section header and reveal helpers
-│   ├── App.jsx             # Page layout and background effects
+│   │   └── common.jsx      # Shared section header and reveal animation
+│   ├── App.jsx             # Page layout, smooth scrolling, background effects
 │   ├── config.js           # Contact details
-│   ├── theme.js            # Palette and MUI theme
-│   ├── index.css
-│   └── main.jsx
-├── index.html
-├── vercel.json
+│   ├── theme.js            # Light and dark colours, MUI theme
+│   ├── index.css           # Global styles and keyframes
+│   └── main.jsx            # App entry, theme provider
+├── index.html              # Page title and SEO meta tags
+├── vercel.json             # Vercel build settings
 └── vite.config.js
 ```
 
-## Deployment
+## ☁️ Deployment
 
-The site is deployed on Vercel and redeploys automatically on every push to `main`.
+The site runs on **Vercel** and redeploys automatically on every push to `main`.
 
 To deploy your own copy:
 
 1. Push the project to a GitHub repository.
 2. On [vercel.com](https://vercel.com), choose **Add New → Project** and import the repository.
-3. Keep the detected settings (framework: Vite, build command: `npm run build`, output: `dist`).
+3. Keep the detected settings (framework **Vite**, build command `npm run build`, output `dist`).
 4. Click **Deploy**.
 
-## Author
+If pushes stop showing up on the live site, check **Project → Settings → Git** in Vercel and make sure it is connected to `SadiniWanniarachchi/ScholarX` with `main` as the production branch.
+
+## 📬 Contact
+
+| | |
+| --- | --- |
+| 💬 WhatsApp | [+94 72 562 2773](https://wa.me/94725622773) |
+| 📞 Mobile | [+94 76 630 8515](tel:+94766308515) |
+| 🌐 Website | [scholarx-assignments.vercel.app](https://scholarx-assignments.vercel.app) |
+
+## 👩‍💻 Author
 
 **Sadini Wanniarachchi** · [@SadiniWanniarachchi](https://github.com/SadiniWanniarachchi)
+
+---
+
+<div align="center">
+  <sub>© 2026 ScholarX. All rights reserved.</sub>
+</div>
