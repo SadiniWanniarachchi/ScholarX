@@ -19,3 +19,4 @@ html:not(.lenis) { scroll-behavior: smooth; scroll-padding-top: 76px; }
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
 }
+@keyframes waPulse { 0% { transform: scale(0.9); opacity: 0.9; } 100% { transform: scale(1.35); opacity: 0; } }

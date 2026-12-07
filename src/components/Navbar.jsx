@@ -8,8 +8,9 @@ import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
 import { useColorScheme } from '@mui/material/styles';
-import { AnimatePresence } from 'framer-motion';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { CONTACT } from '../config';
 import { alpha, gradient, palette } from '../theme';
 
 const links = [
@@ -62,6 +63,34 @@ export function ThemeToggle({ sx }) {
   );
 }
 
+// Small round WhatsApp button for one-tap chat
+export function WhatsAppButton({ sx }) {
+  return (
+    <Box
+      component={motion.a}
+      href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent('Hi ScholarX! I need help with an assignment.')}`}
+      target="_blank"
+      rel="noopener"
+      aria-label="Chat with us on WhatsApp"
+      title="Chat on WhatsApp"
+      whileHover={{ scale: 1.08 }}
+      whileTap={{ scale: 0.94 }}
+      sx={{
+        position: 'relative', width: 42, height: 42, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center',
+        background: 'linear-gradient(135deg, #2EE06F 0%, #1FB955 100%)', color: '#fff', textDecoration: 'none',
+        boxShadow: '0 8px 20px -8px rgba(37,211,102,.75)',
+        '&::after': {
+          content: '""', position: 'absolute', inset: -4, borderRadius: '50%', border: '2px solid rgba(37,211,102,.55)',
+          animation: 'waPulse 2.2s ease-out infinite',
+        },
+        ...sx,
+      }}
+    >
+      <WhatsAppIcon sx={{ fontSize: 23 }} />
+    </Box>
+  );
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -107,7 +136,7 @@ export default function Navbar() {
                 </Button>
               ))}
             </Box>
-            <ThemeToggle sx={{ mr: { xs: 0.5, sm: 1.5 } }} />
+            <WhatsAppButton sx={{ mr: { xs: 0.5, sm: 1.5 } }} />
             <Button variant="contained" href="#contact" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
               Get a Free Quote
             </Button>

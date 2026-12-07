@@ -6,7 +6,7 @@ import InstagramIcon from '@mui/icons-material/Instagram';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
-import { Logo } from './Navbar';
+import { Logo, ThemeToggle } from './Navbar';
 import { alpha, gradient, gradientText, palette } from '../theme';
 import { CONTACT } from '../config';
 import { Reveal } from './common';
@@ -36,28 +36,21 @@ export function CtaBanner() {
 
 export function FloatingButtons() {
   const [show, setShow] = useState(false);
-  const [showWa, setShowWa] = useState(false);
   useEffect(() => {
-    // On phones the hero already has a WhatsApp button, so the floating one appears after scrolling a little
-    const f = () => { setShow(window.scrollY > 600); setShowWa(window.innerWidth >= 900 || window.scrollY > 450); };
+    const f = () => setShow(window.scrollY > 600);
     f();
     window.addEventListener('scroll', f, { passive: true });
     return () => window.removeEventListener('scroll', f);
   }, []);
   return (
-    <Stack spacing={1.5} sx={{ position: 'fixed', right: { xs: 14, md: 20 }, bottom: { xs: 14, md: 20 }, zIndex: 1200, alignItems: 'center' }}>
+    <Stack spacing={1.2} sx={{ position: 'fixed', right: { xs: 14, md: 22 }, bottom: { xs: 14, md: 22 }, zIndex: 1200, alignItems: 'center' }}>
       <Zoom in={show}>
-        <Fab size="small" onClick={() => (window.__lenis ? window.__lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' }))} sx={{ background: palette.bgSoft, color: 'text.primary', border: `1px solid ${palette.border}`, boxShadow: palette.cardShadow, '&:hover': { background: palette.violet, color: '#fff' } }} aria-label="Back to top">
+        <Fab size="small" onClick={() => (window.__lenis ? window.__lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' }))} sx={{ width: 42, height: 42, minHeight: 42, background: palette.bgSoft, color: 'text.primary', border: `1px solid ${palette.border}`, boxShadow: palette.cardShadow, '&:hover': { background: palette.violet, color: '#fff' } }} aria-label="Back to top">
           <KeyboardArrowUpRoundedIcon />
         </Fab>
       </Zoom>
-<Zoom in={showWa}>
-              <Fab component={motion.a} href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener"
-        animate={{ boxShadow: ['0 0 0 0 rgba(37,211,102,.6)', '0 0 0 16px rgba(37,211,102,0)'] }} transition={{ duration: 1.8, repeat: Infinity }}
-        sx={{ width: { xs: 50, md: 56 }, height: { xs: 50, md: 56 }, background: '#25D366', color: '#fff', '&:hover': { background: '#1ebe5a' } }} aria-label="Chat on WhatsApp">
-        <WhatsAppIcon />
-      </Fab>
-      </Zoom>
+      {/* Light / dark mode switch */}
+      <ThemeToggle sx={{ backdropFilter: 'blur(10px)', background: palette.navBg, boxShadow: `0 10px 28px -10px ${alpha(palette.violet, 55)}` }} />
     </Stack>
   );
 }

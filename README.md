@@ -34,11 +34,11 @@ This repository holds the ScholarX website: a single-page site where visitors ca
 ## ✨ Features
 
 ### Design
-- 🌗 **Light and dark mode**: a ☀️ / 🌙 button in the navbar switches modes, and the visitor's choice is remembered.
+- 🌗 **Light and dark mode**: a small floating ☀️ / 🌙 button in the bottom-right corner switches modes, and the visitor's choice is remembered.
   - **Light (default):** soft ice-blue page with pastel blue, lilac and sky aurora gradients, frosted cards, colourful icon tiles, navy contrast bands and a blue-to-purple call-to-action banner.
   - **Dark:** deep midnight background with violet, cyan and amber glows and glass cards.
 - 🎨 **One colour system**: every colour for both modes lives in `src/theme.js`, so the whole site changes from one file.
-- 🧊 **Modern UI**: rounded cards, gradient headings, an animated dotted globe and smooth hover effects.
+- 🧊 **Modern UI**: rounded cards, gradient headings, smooth hover effects and a 3D-style globe with glowing city points, connection arcs and an orbit ring.
 
 ### Motion
 - 🧈 **Smooth scrolling** on mouse and trackpad with [Lenis](https://lenis.darkroom.engineering). Phones keep their native scrolling.
@@ -55,7 +55,7 @@ This repository holds the ScholarX website: a single-page site where visitors ca
 - 📝 **Free quote form** (name, email, WhatsApp, country, service, level, deadline, word count, details)
 
 ### Contact
-- 💬 **WhatsApp chat** from the hero, contact cards, footer and a floating button: one tap opens a chat with **+94 72 562 2773**
+- 💬 **WhatsApp in the navbar**: a round WhatsApp button sits next to "Get a Free Quote" on every screen size, so a chat with **+94 72 562 2773** is always one tap away. It also appears in the hero, contact cards and footer.
 - 📲 **"Send via WhatsApp"**: sends the filled-in quote form as a ready-made WhatsApp message
 - 📞 **Tap to call** on **+94 76 630 8515**
 - ✉️ **Email** at **scholarxassignments@gmail.com**
@@ -206,7 +206,7 @@ ScholarX/
 │   └── favicon.svg
 ├── src/
 │   ├── components/
-│   │   ├── Navbar.jsx      # Navigation, mobile drawer, light/dark toggle
+│   │   ├── Navbar.jsx      # Navigation, WhatsApp button, mobile drawer, light/dark toggle
 │   │   ├── Hero.jsx        # Headline, call-to-action buttons, highlights
 │   │   ├── Marquee.jsx     # Scrolling subject strip
 │   │   ├── Services.jsx    # Service cards
@@ -215,7 +215,7 @@ ScholarX/
 │   │   ├── Global.jsx      # Animated globe and countries
 │   │   ├── Faq.jsx         # FAQ accordion
 │   │   ├── Contact.jsx     # Contact cards and quote form
-│   │   ├── Footer.jsx      # Footer, CTA banner, floating buttons
+│   │   ├── Footer.jsx      # Footer, CTA banner, floating light/dark and back-to-top buttons
 │   │   └── common.jsx      # Shared section header and reveal animation
 │   ├── App.jsx             # Page layout, smooth scrolling, background effects
 │   ├── config.js           # Contact details
