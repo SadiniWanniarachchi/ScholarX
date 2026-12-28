@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import * as m from 'framer-motion/m';
 import { Box, Typography } from '@mui/material';
-import { Shot, Title, Walk, bigTitle, lede } from './common';
+import { PORTRAIT, SIDEWAYS, Shot, Title, Walk, bigTitle, lede, tall, useSwipeRow } from './common';
 import { display, palette } from '../theme';
 import { REFERENCE_STYLES } from '../data/references';
 
@@ -24,19 +24,20 @@ const Entry = ({ text }) => text.split(/[[\]]/).map((part, i) => (i % 2 ? <em ke
 // A library catalogue drawer: pull a tab and the same book turns up in that style
 function ReferenceDemo() {
   const [style, setStyle] = useState(REFERENCE_STYLES[0]);
+  const { row, mask, reveal } = useSwipeRow();
   return (
     <Box sx={{ maxWidth: 720 }}>
-      <Box role="group" aria-label="Referencing style" sx={{ display: 'flex', columnGap: '3px', px: { xs: 0.8, sm: 1.5 }, position: 'relative', overflowX: 'auto', overflowY: 'clip', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' }, pt: '4px', mt: '-4px' }}>
+      <Box role="group" aria-label="Referencing style" {...row} sx={{ [PORTRAIT]: { maskImage: mask }, display: 'flex', columnGap: '3px', px: { xs: 0.8, sm: 1.5 }, position: 'relative', overflowX: 'auto', overflowY: 'clip', overscrollBehaviorX: 'contain', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' }, pt: '4px', mt: '-4px' }}>
         {REFERENCE_STYLES.map((r) => {
           const on = r.name === style.name;
           return (
-            <Box key={r.name} component="button" type="button" aria-pressed={on} onClick={() => setStyle(r)} sx={{ font: 'inherit', fontSize: 15, fontWeight: 650, px: { xs: 1.35, sm: 1.7 }, flexShrink: 0, minHeight: 44, borderRadius: '6px 6px 0 0', border: 0, cursor: 'pointer', background: on ? '#F4EAD6' : '#C9B48C', color: '#22160C', transform: on ? 'none' : 'translateY(6px)', transition: 'transform .25s, background-color .2s', '&:hover': { transform: 'none', background: on ? '#F4EAD6' : '#DCC9A4' } }}>{r.name}</Box>
+            <Box key={r.name} component="button" type="button" aria-pressed={on} onClick={(e) => { setStyle(r); reveal(e.currentTarget); }} sx={{ font: 'inherit', fontSize: 15, fontWeight: 650, px: { xs: 1.35, sm: 1.7 }, flexShrink: 0, minHeight: 44, borderRadius: '6px 6px 0 0', border: 0, cursor: 'pointer', background: on ? '#F4EAD6' : '#C9B48C', color: '#22160C', transform: on ? 'none' : 'translateY(6px)', transition: 'transform .25s, background-color .2s', '&:hover': { transform: 'none', background: on ? '#F4EAD6' : '#DCC9A4' } }}>{r.name}</Box>
           );
         })}
       </Box>
       <Box sx={{ perspective: '1400px', position: 'relative' }}>
         {[12, 6].map((y) => <Box key={y} aria-hidden sx={{ position: 'absolute', inset: 0, transform: `translate(${y / 2}px, ${y}px)`, background: y === 12 ? '#A8936C' : '#CDBB97', borderRadius: '4px', boxShadow: '0 30px 60px -20px rgba(0,0,0,.8)' }} />)}
-        <Box aria-live="polite" sx={{ position: 'relative', minHeight: { xs: 262, sm: 244 } }}>
+        <Box aria-live="polite" sx={{ position: 'relative', minHeight: { xs: 246, sm: 244 } }}>
           <AnimatePresence mode="popLayout" initial={false}>
             <Box
               key={style.name} component={m.div}
@@ -59,26 +60,26 @@ export default function WhyUs() {
     <Box id="why">
       <Shot shot="shelfA" time={1708} dim={0.36}>
         <Title>What you can count on</Title>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: { sm: 5, md: 9 }, rowGap: { xs: 2.5, md: 5 }, maxWidth: 1040 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: { sm: 5, md: 9 }, rowGap: { xs: 2.5, md: 5 }, maxWidth: 1040, [PORTRAIT]: { gridTemplateColumns: '1fr', rowGap: 1.8 } }}>
           {benefits.map(([title, text]) => (
-            <Box key={title} sx={{ borderTop: `1px solid ${palette.lamp}`, pt: 2 }}>
-              <Typography variant="h3" sx={{ fontSize: { xs: 24, md: 31 }, mb: 1 }}>{title}</Typography>
+            <Box key={title} sx={{ borderTop: `1px solid ${palette.lamp}`, pt: { xs: 1.4, md: 2 } }}>
+              <Typography variant="h3" sx={{ fontSize: { xs: 23, md: 31 }, mb: { xs: 0.6, md: 1 } }}>{title}</Typography>
               <Typography sx={{ color: palette.text, fontSize: { xs: 16.5, md: 18 }, lineHeight: 1.55 }}>{text}</Typography>
             </Box>
           ))}
         </Box>
       </Shot>
       <Walk h={50} />
-      <Shot shot="shelfB" time={1730} dim={0.34}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1.25fr) minmax(0,1fr)' }, gap: { xs: 6, lg: 10 }, alignItems: 'end' }}>
+      <Shot shot="shelfB" time={1730} dim={0.34} inner={{ [PORTRAIT]: { pt: tall(22) } }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1.25fr) minmax(0,1fr)' }, gap: { xs: 6, lg: 10 }, [PORTRAIT]: { gap: 4.5 }, alignItems: 'end' }}>
           <Box>
-            <Typography variant="h2" sx={{ ...bigTitle, fontSize: 'clamp(36px, min(4.6vw, 8.2vh), 74px)', mb: 2.2 }}>100% original, properly referenced</Typography>
+            <Typography variant="h2" sx={{ ...bigTitle, fontSize: 'clamp(36px, min(4.6vw, 8.2vh), 74px)', mb: 2.2, [PORTRAIT]: { fontSize: 'clamp(34px, 9.8vw, 56px)' }, [SIDEWAYS]: { fontSize: 30 } }}>100% original, properly referenced</Typography>
             <Typography sx={{ ...lede, color: palette.text, maxWidth: 620, mb: 'min(28px, 3vh)' }}>Written from scratch, checked for plagiarism and AI-generated text, and referenced the way your university asks. Pull a card to see your style.</Typography>
             <ReferenceDemo />
           </Box>
           <Box component="dl" sx={{ m: 0 }}>
             {levels.map(([title, text]) => (
-              <Box key={title} sx={{ borderTop: `1px solid ${palette.border}`, py: 2.4 }}>
+              <Box key={title} sx={{ borderTop: `1px solid ${palette.border}`, py: 2.4, [PORTRAIT]: { display: 'grid', gridTemplateColumns: '128px 1fr', columnGap: 1.5, alignItems: 'baseline', py: 1.1, '& dt': { fontSize: 18, m: 0 }, '& dd': { fontSize: 15.5, lineHeight: 1.4 } } }}>
                 <Typography component="dt" sx={{ fontFamily: display, fontSize: { xs: 26, md: 32 }, lineHeight: 1.15, mb: 0.6 }}>{title}</Typography>
                 <Typography component="dd" sx={{ m: 0, color: palette.text, fontSize: 17, lineHeight: 1.5 }}>{text}</Typography>
               </Box>

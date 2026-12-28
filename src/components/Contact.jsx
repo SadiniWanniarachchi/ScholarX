@@ -5,9 +5,12 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import EmailRoundedIcon from '@mui/icons-material/EmailRounded';
 import PhoneRoundedIcon from '@mui/icons-material/PhoneRounded';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
-import { palette, whatsappGreen } from '../theme';
+import { display, palette, whatsappGreen } from '../theme';
 import { CONTACT, waLink } from '../config';
 import { SERVICES } from '../data/services';
+import { PORTRAIT } from './common';
+import { usePhone } from '../scene/Scene';
+import { setScene } from '../scene/store';
 
 const services = [...SERVICES.map((s) => s.form), 'Other'];
 // Menus open outside the form, so they need the paper colours again
@@ -33,10 +36,13 @@ const saveDraft = (f) => {
   try { sessionStorage.setItem(DRAFT, JSON.stringify(f)); } catch { /* storage is blocked */ }
 };
 
-const today = () => {
+const today = (days = 0) => {
   const d = new Date();
+  d.setDate(d.getDate() + days);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+
+const quick = [['Today', 0, 'Today'], ['Tomorrow', 1, 'Tomorrow'], ['3 days', 3, '3 days from now'], ['1 week', 7, '1 week from now']];
 
 const check = (k, f) => {
   const v = f[k].trim();
@@ -65,7 +71,7 @@ const info = [
 
 function ContactDetails() {
   return (
-    <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, background: 'rgba(16,9,5,.80)', color: '#FDF3E1' }}>
+    <Box component="ul" sx={{ [PORTRAIT]: { display: 'none' } /* the same details follow right below, in the footer */, listStyle: 'none', p: 0, m: 0, background: 'rgba(16,9,5,.80)', color: '#FDF3E1' }}>
       {info.map((it, i) => (
         <Box component="li" key={it.label} sx={{ borderTop: i ? '1px solid rgba(255,226,180,.20)' : 0 }}>
           <Box
@@ -86,6 +92,15 @@ function ContactDetails() {
   );
 }
 
+// What comes after sending, on phones: the same paper, a brass edge, and one clear button
+const afterwards = {
+  color: '#22160C', background: '#FFF8EA', border: 0, borderTop: '3px solid #B98A35', borderRadius: '3px', p: 2, fontSize: 16, lineHeight: 1.5,
+  '& .MuiAlert-icon': { display: 'none' }, '& .MuiAlert-message': { p: 0, width: '100%' },
+  '& .MuiAlertTitle-root': { fontFamily: display, fontWeight: 400, fontSize: 25, lineHeight: 1.12, mb: 1 },
+  '& .MuiButton-root': { flex: '1 1 100%', minHeight: 46, border: 0, fontSize: 16, color: '#0A5B3A', textDecoration: 'underline' },
+  '& .MuiButton-root.main': { minHeight: 54, color: '#fff', background: whatsappGreen, textDecoration: 'none' },
+};
+
 export default function Contact({ picked }) {
   const [f, setF] = useState(readDraft);
   const [errors, setErrors] = useState({});
@@ -97,7 +112,14 @@ export default function Contact({ picked }) {
   // Phones start with the four things we need. The rest opens on request, or by itself if it holds something.
   const roomy = useMediaQuery('(min-width: 900px)', { noSsr: true });
   const [more, setMore] = useState(false);
-  const open = roomy || more || extra.some((k) => f[k] && !(direct && k === 'email')) || extra.some((k) => errors[k]);
+  // Touch screens get the phone's own picker, which is bigger and familiar
+  const touch = useMediaQuery('(pointer: coarse)', { noSsr: true });
+  const choice = (k, label, list) => (touch
+    ? <TextField select {...field(k, label, { slotProps: { select: { native: true }, inputLabel: { shrink: true } } })}><option value="">Choose…</option>{list.map((s) => <option key={s} value={s}>{s}</option>)}</TextField>
+    : <TextField select {...field(k, label, { slotProps: paperMenu })}>{list.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}</TextField>);
+  const phone = usePhone();
+  // A country chosen on the globe is shown in one line instead of opening the whole list
+  const open = roomy || more || extra.some((k) => f[k] && k !== 'country' && !(direct && k === 'email')) || extra.some((k) => errors[k]);
 
   // Any change makes an earlier "sent" or "opened" message out of date
   const update = (change) => {
@@ -149,12 +171,14 @@ export default function Contact({ picked }) {
     if (!validate()) return;
     window.open(waLink(summary(f)), '_blank', 'noopener');
     setResult('whatsapp');
+    setScene({ asked: true });
   };
 
   const sendMail = () => {
     if (!validate()) return;
     window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(`Quote request: ${f.service}`)}&body=${encodeURIComponent(summary(f))}`;
     setResult('mail');
+    setScene({ asked: true });
   };
 
   const sendDirect = async () => {
@@ -167,7 +191,8 @@ export default function Contact({ picked }) {
       if (!r.ok) throw new Error(`Form service answered ${r.status}`);
       setF(empty);
       setResult('sent');
-      } catch {
+      setScene({ asked: true });
+    } catch {
       setResult('failed');
     } finally {
       setLoading(false);
@@ -216,20 +241,25 @@ export default function Contact({ picked }) {
       <Box component="form" ref={form} noValidate onSubmit={submit} className="light" aria-label="Request a free quote" sx={{ color: 'text.primary', background: 'radial-gradient(130% 120% at 85% 0%, #FCF4E4, #EEDFC4)', boxShadow: '0 2px 0 #FFF8EA inset, 0 60px 120px -30px rgba(0,0,0,.75), 0 0 90px -20px rgba(255,170,80,.45)', p: { xs: 2.5, sm: 4.5 } }}>
         <Typography variant="h3" sx={{ fontSize: { xs: 27, sm: 34 }, mb: 3 }}>{f.service && f.service !== 'Other' ? `Quote for: ${f.service}` : 'What do you need help with?'}</Typography>
         <Box sx={grid}>
-          <TextField select {...field('service', 'Service', { slotProps: paperMenu })}>
-            {services.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-          </TextField>
-          <TextField {...field('deadline', 'Deadline', { type: 'date', slotProps: { inputLabel: { shrink: true }, htmlInput: { min: today() } } })} />
-          <TextField {...field('details', 'Tell us about your task', { multiline: true, minRows: 4, sx: { gridColumn: '1 / -1' }, helperText: 'Topic, module, referencing style, special instructions. You can send files in the chat or by email.' })} />
+          {choice('service', 'Service', services)}
+          <TextField {...field('deadline', phone ? 'Deadline (optional)' : 'Deadline', { type: 'date', slotProps: { inputLabel: { shrink: true }, htmlInput: { min: today() } } })} />
+          {phone && (
+            <Box role="group" aria-label="Quick deadlines" sx={{ display: 'flex', gap: 0.8, mt: -0.9 }}>
+              {quick.map(([label, days, say]) => {
+                const on = f.deadline === today(days);
+                return <Box key={label} component="button" type="button" aria-pressed={on} aria-label={say} onClick={() => { update({ deadline: on ? '' : today(days) }); setErrors({ ...errors, deadline: undefined }); }} sx={{ all: 'unset', boxSizing: 'border-box', flex: '1 1 auto', textAlign: 'center', minHeight: 44, px: 0.6, lineHeight: '42px', fontSize: 15, fontWeight: 600, cursor: 'pointer', borderRadius: '3px', color: '#22160C', background: on ? palette.lamp : 'rgba(255,255,255,.42)', border: `1px solid ${on ? '#A8741C' : palette.border}`, '&:focus-visible': { outline: '3px solid #22160C', outlineOffset: '2px' } }}>{label}</Box>;
+              })}
+            </Box>
+          )}
+          <TextField {...field('details', 'Tell us about your task', { multiline: true, minRows: phone ? 3 : 4, sx: { gridColumn: '1 / -1' }, helperText: 'Topic, module, referencing style, special instructions. You can send files in the chat or by email.' })} />
           <TextField {...field('name', 'Full name', { autoComplete: 'name', sx: direct ? undefined : { gridColumn: '1 / -1' } })} />
           {direct && email}
         </Box>
+        {!open && f.country && <Typography sx={{ mt: 1.8, fontSize: 16 }}>Country: <b>{f.country}</b> <Button onClick={() => setMore(true)} aria-label="Change the country" sx={{ px: 1, minHeight: 44, color: palette.link, textDecoration: 'underline' }}>Change</Button></Typography>}
         {!open && <Button onClick={() => setMore(true)} aria-expanded={false} startIcon={<AddRoundedIcon />} sx={{ mt: 1, ml: -1.5, px: 1.5, color: palette.link }}>Add more details (optional)</Button>}
         <Collapse in={open} timeout={300} unmountOnExit>
           <Box sx={{ ...grid, pt: 2.2 }}>
-            <TextField select {...field('level', 'Academic level', { slotProps: paperMenu })}>
-              {levels.map((s) => <MenuItem key={s} value={s}>{s}</MenuItem>)}
-            </TextField>
+            {choice('level', 'Academic level', levels)}
             <TextField {...field('words', 'Word count or pages')} />
             <TextField {...field('country', 'Country', { autoComplete: 'country-name' })} />
             <TextField {...field('whatsapp', 'WhatsApp number', { type: 'tel', autoComplete: 'tel' })} />
@@ -257,12 +287,12 @@ export default function Contact({ picked }) {
         </Stack>
         <Box role="status" ref={note} tabIndex={-1} sx={{ outline: 'none !important' }}>
           {result && (
-            <Alert severity={messages[result][0]} sx={{ mt: 2.5, '& .MuiAlert-message': { flex: 1, minWidth: 0 } }}>
+            <Alert severity={messages[result][0]} sx={{ mt: 2.5, '& .MuiAlert-message': { flex: 1, minWidth: 0 }, ...(result !== 'failed' && { [PORTRAIT]: afterwards }) }}>
               <AlertTitle sx={{ fontWeight: 700 }}>{messages[result][2]}</AlertTitle>
               {messages[result][1]}
               {handedOver && (
                 <Stack direction="row" sx={{ mt: 1.5, gap: 1, flexWrap: 'wrap' }}>
-                  <Button size="small" sx={small} href={waLink(summary(f))} target="_blank" rel="noopener">{result === 'whatsapp' ? 'Open WhatsApp again' : 'Use WhatsApp instead'}</Button>
+                  <Button className="main" size="small" sx={small} startIcon={phone ? <WhatsAppIcon /> : undefined} href={waLink(summary(f))} target="_blank" rel="noopener">{result === 'whatsapp' ? 'Open WhatsApp again' : 'Use WhatsApp instead'}</Button>
                   <Button size="small" sx={small} onClick={copy}>{copied === 'yes' ? 'Copied' : 'Copy the message'}</Button>
                 </Stack>
               )}

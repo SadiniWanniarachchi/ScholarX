@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Typography } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import { Shot, Title } from './common';
+import { PORTRAIT, SIDEWAYS, Shot, Title, tall } from './common';
 import { display, palette } from '../theme';
 import { waLink } from '../config';
 import { FAQS } from '../data/faqs';
@@ -17,7 +17,7 @@ const structuredData = JSON.stringify({
 export default function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <Shot shot="window" until="blue" time={1768} timeEnd={1792} dim={0.22} id="faq" sx={{ minHeight: { xs: '110svh', md: '130svh' }, pt: { xs: '38svh', md: 12 } }}>
+    <Shot shot="window" until="blue" time={1768} timeEnd={1792} dim={0.22} id="faq" sx={{ minHeight: { xs: '110svh', md: '130svh' } }} inner={{ [PORTRAIT]: { pt: tall(34) }, [SIDEWAYS]: { maxWidth: '70%', ml: 0, pl: 'max(24px, env(safe-area-inset-left))' } }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       <Box sx={{ maxWidth: { md: '54%' } }}>
         <Title>Questions, answered</Title>

@@ -53,6 +53,17 @@ The page is one night in a library. It is 11:47 pm at the top and the sun is up 
 - 📉 **Adapts**: resolution drops on slower machines, and pictures load as the camera gets near them.
 - ♿ **Accessible**: skip link, visible keyboard focus, and text that is always real HTML.
 
+### Phones
+Phones held upright get their own version, not a crop of the wide one:
+
+- 📱 **Their own pictures.** Every stop was photographed again with a tall camera, with the object in the upper half and natural darkness below for the words.
+- 👍 **Everything moves with the thumb.** Each section slides up over the last one while the camera eases straight ahead. The picture never moves sideways, and hiding the address bar does not move it either.
+- 🟡 **Action bar** at the bottom: a quote button that asks for the service or country on screen, and WhatsApp.
+- 📝 **Short form**: four fields first, one-tap deadlines, the phone's own pickers, the rest on request.
+- 🔋 **Light on the phone**: pictures are unpacked only near where you are, half the frames when nobody is scrolling, and the 3D starts again by itself if the phone took the graphics away while WhatsApp was open.
+
+The rules for this are in `locatePhone` in `src/scene/route.js`; the tall pictures are listed in `src/scene/keys-phone.json`.
+
 ### Content
 - 🗂️ **Library card demo**: pull a tab to see one real book referenced in APA, Harvard, MLA, IEEE, Chicago, OSCOLA or Vancouver.
 - 🎯 **One-tap quotes**: choosing a service or a country opens the quote form with it already filled in.
@@ -173,7 +184,7 @@ The Blender scripts that build and render the room are kept there for reference.
 ScholarX/
 ├── docs/screenshots/       # README images
 ├── public/
-│   ├── scene/              # Key frames (.webp), their depth (_d.webp), globe map
+│   ├── scene/              # Key frames (.webp; p_ = phones), their depth (_d.webp), globe map
 │   ├── flags/              # Country flags
 │   └── og.jpg, favicon.svg, apple-touch-icon.png, robots.txt, sitemap.xml
 ├── scene-source/           # Blender scripts for the room
@@ -183,9 +194,9 @@ ScholarX/
 │   │   ├── engine.js       # Camera, blending, globe, clock, dust, steam
 │   │   ├── shaders.js      # Depth warp, rain, sunlight, torch, globe
 │   │   ├── route.js        # Scroll position -> camera position
-│   │   ├── keys.json       # Where every key frame was taken from
+│   │   ├── keys.json       # Where every key frame was taken from (keys-phone.json: the tall ones)
 │   │   └── store.js        # What the page and the scene tell each other
-│   ├── components/         # Hero, Services, Process, WhyUs, Global, Reviews, Faq, Contact, Footer, Navbar
+│   ├── components/         # Hero, Services, Process, WhyUs, Global, Reviews, Faq, Contact, Footer, Navbar, QuickBar
 │   │   └── common.jsx      # <Shot> is a camera stop, <Walk> the way to the next one
 │   ├── data/               # Text and lists used by the sections
 │   ├── motion.jsx          # Motion on/off switch
@@ -212,7 +223,15 @@ If pushes stop showing up on the live site, check **Project → Settings → Git
 
 ## 🙏 Credits
 
-3D models and textures from [Poly Haven](https://polyhaven.com) (CC0). Typefaces: Gloock, Instrument Sans and EB Garamond from Google Fonts. Map data from [Natural Earth](https://www.naturalearthdata.com) (public domain). Flags from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) (MIT).
+Everything used here is free for commercial use.
+
+| What | Source | Licence |
+| --- | --- | --- |
+| 3D models: mantel clock, microscope, marble bust, tea set, magnifying glass, picture frame, stationery, armchair, plant, ladder | [Poly Haven](https://polyhaven.com) | CC0 |
+| Textures: dark wood, wood panelling, herringbone parquet, brown leather, book cloth, jacquard, linen, plaster | [Poly Haven](https://polyhaven.com) | CC0 |
+| Room, shelves, books, desk, lamp, window, globe stand, city, pages and notes | Made for this site (`scene-source/`) | Yours |
+
+Typefaces: Gloock, Instrument Sans and EB Garamond from Google Fonts. Map data from [Natural Earth](https://www.naturalearthdata.com) (public domain). Flags from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) (MIT).
 
 ## 📬 Contact
 

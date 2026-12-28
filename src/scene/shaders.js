@@ -41,7 +41,7 @@ export const joinVertex = /* glsl */ `out vec2 vUv; void main(){ vUv = position.
 export const joinFragment = /* glsl */ `
 precision highp float;
 uniform sampler2D a, b, za, zb;
-uniform float roam, foot;
+uniform float line, open, edge, solo; // phones: where the words begin, how softly the page begins, only one photo in use
 uniform float t, time, lamp, torchOn, rain, sun, dim, side, tall, live, aspect;
 uniform vec2 torch, nf, lampAt; uniform float lampSize;
 uniform vec3 eye, ax, ay, az; // camera basis scaled so that world ray = az + ndc.x*ax + ndc.y*ay
@@ -86,6 +86,7 @@ vec3 drops(vec2 p, float size, float speed, float keep){
 }
 
 vec4 view(vec2 uv, float k, out float depth){
+  if (solo > .5){ depth = texture(za, uv).r; return vec4(texture(a, uv).rgb, 1.); }
   vec4 A = texture(a, uv), B = texture(b, uv);
   float da = texture(za, uv).r, db = texture(zb, uv).r;
   float ma = metres(da), mb = metres(db);
@@ -100,13 +101,14 @@ vec4 view(vec2 uv, float k, out float depth){
 
 void main(){
   vec2 ndc = vUv * 2. - 1.;
-  float k = t;
+  float k = t, shine = 0.;
   if (torchOn > .5){ // same camera, lamp off and lamp on: the pointer is a torch until the lamp is lit
     vec2 d = (vUv - torch) * vec2(aspect, 1.);
     float beam = smoothstep(.34, .02, length(d) + .012 * sin(atan(d.y, d.x) * 5.)) * .92;
+    if (tall > .5) shine = beam * (1. - lamp); // a finger hides a lot, so the torch is stronger on phones
     k = clamp(max(lamp, beam), 0., 1.);
   }
-  float z; vec3 c = view(vUv, k, z).rgb; float dist = metres(z);
+  float z; vec3 c = view(vUv, k, z).rgb; c = 1. - pow(1. - c, vec3(1. + shine * 1.6)); float dist = metres(z);
   vec3 ray = az + ndc.x * ax + ndc.y * ay; // z component along the view is 1
 
   if (ray.y > .05 && rain > .001){
@@ -158,10 +160,14 @@ void main(){
   // Quiet the side that carries the words
   float x = vUv.x;
   if (tall > .5){
-    float low = 1. - smoothstep(.375, .66, vUv.y);
-    c = mix(c, vec3(.047, .031, .024), max(low * (1. - roam), dim));
-    c = mix(c, vec3(.047, .031, .024), 1. - smoothstep(foot, foot + .16, vUv.y));
-    c *= 1. - .45 * smoothstep(.86, 1., vUv.y);
+    // While the camera walks, what lies below the desk top stays in the dark
+    vec3 spot = eye + ray * dist; // not beyond the window, where the city lies lower than the desk
+    float under = (1. - smoothstep(.50, .75, spot.z)) * (1. - smoothstep(1.9, 2.3, spot.y)) * smoothstep(0., .22, open);
+    c = mix(c, vec3(.047, .031, .024), under);
+    float low = 1. - smoothstep(line - .06, line + .15, vUv.y);
+    c = mix(c, vec3(.047, .031, .024), max(low * .90 * (1. - open * .92), dim));
+    c = mix(c, vec3(.047, .031, .024), (1. - smoothstep(.0, .16, vUv.y)) * .8);
+    c *= 1. - .55 * smoothstep(.87, 1., vUv.y);
   } else {
     float left = (1. - smoothstep(.16, .70, x)) * max(-side, 0.), right = smoothstep(.30, .84, x) * max(side, 0.);
     c = mix(c, vec3(.028, .020, .016), max((left + right) * .87, dim));
@@ -169,7 +175,7 @@ void main(){
   }
   vec2 v = ndc * vec2(.82, .9); c *= 1. - .28 * dot(v, v) * .5;
   c += (h1(gl_FragCoord.xy + fract(time * .713 * live) * 97.) - .5) * .028;
-  o = vec4(c, 1.);
+  o = vec4(c, edge > 0. ? smoothstep(0., edge, 1. - vUv.y) : 1.);
   gl_FragDepth = z;
 }`;
 

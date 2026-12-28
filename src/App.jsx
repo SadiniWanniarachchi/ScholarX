@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { Box } from '@mui/material';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
@@ -11,9 +11,11 @@ import Global from './components/Global';
 import Reviews from './components/Reviews';
 import Faq from './components/Faq';
 import Contact from './components/Contact';
+import QuickBar from './components/QuickBar';
 import Footer, { BackToTop } from './components/Footer';
-import { Shot, Title, Walk } from './components/common';
+import { PORTRAIT, Shot, Title, Walk } from './components/common';
 import Scene from './scene/Scene';
+import { PHONE } from './scene/route';
 import { useMotionSwitch } from './motion';
 import { palette } from './theme';
 
@@ -21,6 +23,8 @@ import { palette } from './theme';
 function useSmoothScroll(motion) {
   useEffect(() => {
     if (!motion) return undefined;
+    const touch = window.matchMedia('(pointer: coarse)').matches; // phones keep their own scrolling, which nothing can improve on
+    if (touch) return undefined;
     const lenis = new Lenis({
       duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -42,6 +46,30 @@ function useSmoothScroll(motion) {
   }, [motion]);
 }
 
+// Phones: measures the screen once and again when it is turned, so neither the address bar nor the keyboard can move the page.
+// Also marks phones with little height, which get smaller headings.
+function useSteadyHeight() {
+  useLayoutEffect(() => {
+    let width = 0;
+    const look = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      const probe = document.createElement('div');
+      const measure = (unit) => { probe.style.cssText = `position:fixed;top:0;visibility:hidden;height:100vh;height:100${unit}`; return probe.offsetHeight || window.innerHeight; };
+      document.body.append(probe);
+      const small = measure('svh'); const large = measure('lvh');
+      probe.remove();
+      const phone = window.matchMedia(PHONE).matches;
+      const root = document.documentElement;
+      root.classList.toggle('short', phone && small <= 660);
+      if (phone) { root.style.setProperty('--svh', `${small / 100}px`); root.style.setProperty('--lvh', `${large}px`); } else { root.style.removeProperty('--svh'); root.style.removeProperty('--lvh'); }
+    };
+    look();
+    window.addEventListener('resize', look);
+    return () => window.removeEventListener('resize', look);
+  }, []);
+}
+
 // The browser looks for #contact before React has drawn it, so open shared section links here
 function useOpenAtSection() {
   useEffect(() => {
@@ -60,6 +88,7 @@ export default function App() {
   const { motion } = useMotionSwitch();
   useSmoothScroll(motion);
   useOpenAtSection();
+  useSteadyHeight();
   // Picking a service or a country pre-fills the quote form
   const [picked, setPicked] = useState(null);
   const pickService = useCallback((service) => setPicked({ service }), []);
@@ -87,14 +116,15 @@ export default function App() {
           <Reviews />
           <Faq />
           <Walk h={35} />
-          <Shot shot="dawn" time={1824} dim={0.1} id="contact" sx={{ pt: { xs: 12, md: 15 } }}>
-            <Title sub="No obligation. We usually reply within minutes." sx={{ mb: { xs: 3, md: 4.5 }, textShadow: '0 1px 30px rgba(20,8,0,.6)', '& p': { color: palette.text } }}>Get your free quote</Title>
+          <Shot shot="dawn" time={1824} dim={0.1} id="contact" link="travel" sx={{ pt: { xs: 12, md: 15 } }}>
+            <Title sub="No obligation. We usually reply within minutes." sx={{ mb: { xs: 3, md: 4.5 }, [PORTRAIT]: { mb: 2.2, '& h2': { fontSize: 'clamp(32px, 9.4vw, 54px)' }, '& h2 br': { display: 'none' } }, textShadow: '0 1px 30px rgba(20,8,0,.6)', '& p': { color: palette.text } }}>Get your free quote</Title>
             <Contact picked={picked} />
           </Shot>
           <Walk h={60} />
         </Box>
         <Footer />
       </Box>
+      <QuickBar onPick={setPicked} />
       <BackToTop />
     </>
   );

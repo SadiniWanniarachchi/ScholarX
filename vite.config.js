@@ -5,6 +5,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   build: {
+    // Phones a few years old still get the page (without 3D if their browser is too old for it)
+    target: ['es2021', 'safari15.4', 'ios15.4', 'chrome97', 'firefox104'],
     rolldownOptions: {
       output: {
         // Libraries change rarely, so returning visitors keep them cached between deploys

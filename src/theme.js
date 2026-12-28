@@ -1,4 +1,5 @@
 import { createTheme } from '@mui/material/styles';
+import { PHONE } from './scene/route';
 
 // Two sets of colours. `night` is the site itself; `paper` is for sheets lying in the light (the quote form, the catalogue card).
 // Anything inside an element with class="light" uses the paper colours.
@@ -65,6 +66,7 @@ export default createTheme({
     },
     MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
     MuiTextField: { defaultProps: { variant: 'outlined', fullWidth: true } },
+    MuiFormHelperText: { styleOverrides: { root: { [`@media ${PHONE}`]: { fontSize: 14, marginInline: 2 } } } },
     MuiMenu: { styleOverrides: { paper: { marginTop: 6, border: `1px solid ${palette.border}` } } },
     MuiOutlinedInput: { styleOverrides: { root: { background: palette.field, '& fieldset': { borderColor: palette.border } } } },
   },

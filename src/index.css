@@ -1,5 +1,5 @@
 html { -webkit-text-size-adjust: 100%; background: #0C0806; color-scheme: dark; }
-body { overflow-x: clip; background: #0C0806; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { overflow-x: hidden; overflow-x: clip; background: #0C0806; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 * { -webkit-tap-highlight-color: transparent; }
 ::selection { background: #FFC65C; color: #1E1206; }
 img { max-width: 100%; }
@@ -15,6 +15,8 @@ p { text-wrap: pretty; }
 main:focus { outline: none; }
 
 html:not(.lenis) { scroll-behavior: smooth; }
+/* Keep focused fields clear of the header and the action bar on phones */
+@media (max-width: 540px), (max-width: 899.95px) and (orientation: portrait) { html { scroll-padding-bottom: 104px; } form input, form textarea, form select { scroll-margin-top: 100px; } }
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: #0C0806; }
 ::-webkit-scrollbar-thumb { background: #5A4326; border-radius: 10px; }
