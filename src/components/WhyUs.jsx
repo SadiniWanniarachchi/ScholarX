@@ -1,102 +1,91 @@
-import { Box, Container, Grid, Typography, Stack } from '@mui/material';
-import { motion } from 'framer-motion';
-import ShieldRoundedIcon from '@mui/icons-material/ShieldRounded';
-import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
-import LockRoundedIcon from '@mui/icons-material/LockRounded';
-import AutorenewRoundedIcon from '@mui/icons-material/AutorenewRounded';
-import SupportAgentRoundedIcon from '@mui/icons-material/SupportAgentRounded';
-import FormatQuoteRoundedIcon from '@mui/icons-material/FormatQuoteRounded';
-import SchoolRoundedIcon from '@mui/icons-material/SchoolRounded';
-import WorkspacePremiumRoundedIcon from '@mui/icons-material/WorkspacePremiumRounded';
-import BusinessCenterRoundedIcon from '@mui/icons-material/BusinessCenterRounded';
-import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
-import { SectionHeader, Reveal, glass } from './common';
-import { alpha, gradient, iconTile, palette } from '../theme';
+import { useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import * as m from 'framer-motion/m';
+import { Box, Typography } from '@mui/material';
+import { Shot, Title, Walk, bigTitle, lede } from './common';
+import { display, palette } from '../theme';
+import { REFERENCE_STYLES } from '../data/references';
 
-function Tile({ icon, title, desc, color, children, sx, i }) {
+const benefits = [
+  ['Urgent deadlines? Covered.', 'Tight timeline? Tell us. We’ll be upfront about what’s realistic and prioritise your work.'],
+  ['Strictly confidential', 'Your identity, files and conversations stay private. We never share or resell your work.'],
+  ['Free revisions', 'Not quite right? We revise until it matches your original brief.'],
+  ['Real humans, 24/7', 'Talk directly with our team on WhatsApp or email, in any timezone.'],
+];
+const levels = [
+  ['Undergraduate', 'Diploma and HND, Bachelor’s coursework, final-year projects'],
+  ['Postgraduate', 'Master’s and MBA, PhD research support, journal-style papers'],
+  ['Professional', 'Certifications (CIM, CIPD, ACCA…), business reports, research proposals'],
+];
+
+// "&1&" stands for "[1]", because square brackets mark italics
+const Entry = ({ text }) => text.split(/[[\]]/).map((part, i) => (i % 2 ? <em key={part}>{part}</em> : part.replace('&1&', '[1]')));
+
+// A library catalogue drawer: pull a tab and the same book turns up in that style
+function ReferenceDemo() {
+  const [style, setStyle] = useState(REFERENCE_STYLES[0]);
   return (
-    <Reveal i={i} sx={{ height: '100%' }}>
-      <Box component={motion.div} whileHover={{ scale: 1.02 }} sx={{ ...glass, p: { xs: 3, md: 4 }, height: '100%', position: 'relative', overflow: 'hidden', ...sx }}>
-        <Box sx={{ position: 'absolute', width: 180, height: 180, borderRadius: '50%', background: color, filter: 'blur(90px)', opacity: palette.tileGlow, top: -60, right: -60 }} />
-        <Box sx={{ position: 'relative' }}>
-          <Box sx={{ ...iconTile(color), width: 54, height: 54, borderRadius: 3.5, display: 'grid', placeItems: 'center', mb: 2.5, '& svg': { fontSize: 28 } }}>{icon}</Box>
-          <Typography variant="h5" sx={{ mb: 1 }}>{title}</Typography>
-          <Typography color="text.secondary" sx={{ lineHeight: 1.7 }}>{desc}</Typography>
-          {children}
+    <Box sx={{ maxWidth: 720 }}>
+      <Box role="group" aria-label="Referencing style" sx={{ display: 'flex', columnGap: '3px', px: { xs: 0.8, sm: 1.5 }, position: 'relative', overflowX: 'auto', overflowY: 'clip', scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' }, pt: '4px', mt: '-4px' }}>
+        {REFERENCE_STYLES.map((r) => {
+          const on = r.name === style.name;
+          return (
+            <Box key={r.name} component="button" type="button" aria-pressed={on} onClick={() => setStyle(r)} sx={{ font: 'inherit', fontSize: 15, fontWeight: 650, px: { xs: 1.35, sm: 1.7 }, flexShrink: 0, minHeight: 44, borderRadius: '6px 6px 0 0', border: 0, cursor: 'pointer', background: on ? '#F4EAD6' : '#C9B48C', color: '#22160C', transform: on ? 'none' : 'translateY(6px)', transition: 'transform .25s, background-color .2s', '&:hover': { transform: 'none', background: on ? '#F4EAD6' : '#DCC9A4' } }}>{r.name}</Box>
+          );
+        })}
+      </Box>
+      <Box sx={{ perspective: '1400px', position: 'relative' }}>
+        {[12, 6].map((y) => <Box key={y} aria-hidden sx={{ position: 'absolute', inset: 0, transform: `translate(${y / 2}px, ${y}px)`, background: y === 12 ? '#A8936C' : '#CDBB97', borderRadius: '4px', boxShadow: '0 30px 60px -20px rgba(0,0,0,.8)' }} />)}
+        <Box aria-live="polite" sx={{ position: 'relative', minHeight: { xs: 262, sm: 244 } }}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <Box
+              key={style.name} component={m.div}
+              initial={{ rotateX: -96, y: 34 }} animate={{ rotateX: 0, y: 0, transition: { type: 'spring', stiffness: 160, damping: 18 } }} exit={{ rotateX: 80, opacity: 0, transition: { duration: 0.22 } }}
+              sx={{ position: 'absolute', inset: 0, transformOrigin: '50% 100%', backfaceVisibility: 'hidden', borderRadius: '4px', color: '#22160C', p: { xs: 2.5, sm: 3.5 }, pt: { xs: 5.8, sm: 6.2 }, background: 'linear-gradient(#A3221C, #A3221C) 0 38px / 100% 1.5px no-repeat, repeating-linear-gradient(transparent 0 31px, rgba(40,70,120,.16) 31px 32px) 0 39px, radial-gradient(120% 140% at 80% 0%, #FBF3E2, #EFE2C8)' }}
+            >
+              <Typography sx={{ position: 'absolute', top: 9, left: { xs: 20, sm: 28 }, fontWeight: 650, fontSize: 15.5, color: '#A3221C' }}>{style.full}</Typography>
+              <Typography sx={{ fontFamily: '"EB Garamond", Georgia, serif', fontWeight: 500, fontSize: { xs: 20, sm: 24 }, lineHeight: '32px', pl: '1.6em', textIndent: '-1.6em' }}><Entry text={style.entry} /></Typography>
+              <Typography sx={{ mt: '16px', fontFamily: '"EB Garamond", Georgia, serif', fontSize: { xs: 18, sm: 20 }, lineHeight: '32px', color: '#574634' }}>In the text: {style.inText}</Typography>
+            </Box>
+          </AnimatePresence>
         </Box>
       </Box>
-    </Reveal>
+    </Box>
   );
 }
 
-const levels = [
-  { icon: <SchoolRoundedIcon />, title: 'Undergraduate', items: ['Diploma & HND', 'Bachelor’s coursework', 'Final-year projects'] },
-  { icon: <WorkspacePremiumRoundedIcon />, title: 'Postgraduate', items: ['Master’s & MBA', 'PhD research support', 'Journal-style papers'] },
-  { icon: <BusinessCenterRoundedIcon />, title: 'Professional', items: ['Certifications (CIM, CIPD, ACCA…)', 'Business reports', 'Research proposals'] },
-];
-
 export default function WhyUs() {
   return (
-    <Box id="why" sx={{ py: { xs: 8, md: 14 }, position: 'relative' }}>
-      <Container maxWidth="lg">
-        <SectionHeader eyebrow="Why ScholarX" title="Built on quality," highlight="trust & speed" subtitle="Everything you need from an academic partner — and nothing you don’t." />
-
-        <Grid container spacing={3}>
-          <Grid size={{ xs: 12, md: 7 }}>
-            <Tile i={0} icon={<ShieldRoundedIcon />} color={palette.violet} title="100% original, properly referenced" desc="Every piece is written from scratch, checked for plagiarism and AI-generated text, and referenced in your required style — APA, Harvard, MLA, IEEE, Chicago or OSCOLA.">
-              <Stack direction="row" sx={{ gap: 1, flexWrap: 'wrap', mt: 3 }}>
-                {['APA', 'Harvard', 'MLA', 'IEEE', 'Chicago', 'OSCOLA', 'Vancouver'].map((r) => (
-                  <Box key={r} sx={{ px: 1.6, py: 0.5, borderRadius: 999, fontSize: 13, fontWeight: 600, border: `1px solid ${palette.border}`, background: alpha(palette.violet, 10) }}>{r}</Box>
-                ))}
-              </Stack>
-            </Tile>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6, md: 5 }}>
-            <Tile i={1} icon={<BoltRoundedIcon />} color={palette.amber} title="Urgent deadlines? Covered." desc="Tight timeline? Tell us. We’ll be upfront about what’s realistic and prioritise your work." />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Tile i={2} icon={<LockRoundedIcon />} color={palette.cyan} title="Strictly confidential" desc="Your identity, files and conversations stay private. We never share or resell your work." />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Tile i={3} icon={<AutorenewRoundedIcon />} color={palette.green} title="Free revisions" desc="Not quite right? We revise until it matches your original brief." />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-            <Tile i={4} icon={<SupportAgentRoundedIcon />} color={palette.pink} title="Real humans, 24/7" desc="Talk directly with our team on WhatsApp or email, in any timezone." />
-          </Grid>
-        </Grid>
-
-        {/* Academic levels */}
-        <Grid container spacing={3} sx={{ mt: 3 }}>
-          {levels.map((l, i) => (
-            <Grid key={l.title} size={{ xs: 12, md: 4 }}>
-              <Reveal i={i} sx={{ height: '100%' }}>
-                <Box sx={{ p: '1px', borderRadius: 5, background: i === 1 ? gradient : palette.border, height: '100%' }}>
-                  <Box sx={{ p: { xs: 3, md: 4 }, borderRadius: 5, background: palette.bgSoft, height: '100%' }}>
-                    <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 2.5 }}>
-                      <Box sx={{ width: 44, height: 44, borderRadius: 3, display: 'grid', placeItems: 'center', background: gradient }}>{l.icon}</Box>
-                      <Typography variant="h5">{l.title}</Typography>
-                    </Stack>
-                    {l.items.map((it) => (
-                      <Stack key={it} direction="row" spacing={1.2} sx={{ alignItems: 'center', mb: 1.2 }}>
-                        <CheckCircleRoundedIcon sx={{ fontSize: 18, color: palette.cyan }} />
-                        <Typography color="text.secondary">{it}</Typography>
-                      </Stack>
-                    ))}
-                  </Box>
-                </Box>
-              </Reveal>
-            </Grid>
+    <Box id="why">
+      <Shot shot="shelfA" time={1708} dim={0.36}>
+        <Title>What you can count on</Title>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, columnGap: { sm: 5, md: 9 }, rowGap: { xs: 2.5, md: 5 }, maxWidth: 1040 }}>
+          {benefits.map(([title, text]) => (
+            <Box key={title} sx={{ borderTop: `1px solid ${palette.lamp}`, pt: 2 }}>
+              <Typography variant="h3" sx={{ fontSize: { xs: 24, md: 31 }, mb: 1 }}>{title}</Typography>
+              <Typography sx={{ color: palette.text, fontSize: { xs: 16.5, md: 18 }, lineHeight: 1.55 }}>{text}</Typography>
+            </Box>
           ))}
-        </Grid>
-
-        <Reveal sx={{ mt: 8, textAlign: 'center', maxWidth: 760, mx: 'auto' }}>
-          <FormatQuoteRoundedIcon sx={{ fontSize: 48, color: palette.violet, opacity: 0.6 }} />
-          <Typography sx={{ fontFamily: '"Space Grotesk"', fontSize: { xs: 22, md: 28 }, lineHeight: 1.5, fontWeight: 500 }}>
-            Our promise is simple: careful research, honest communication and work you can learn from.
-          </Typography>
-          <Typography color="text.secondary" sx={{ mt: 2 }}>— The ScholarX Team</Typography>
-        </Reveal>
-      </Container>
+        </Box>
+      </Shot>
+      <Walk h={50} />
+      <Shot shot="shelfB" time={1730} dim={0.34}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1.25fr) minmax(0,1fr)' }, gap: { xs: 6, lg: 10 }, alignItems: 'end' }}>
+          <Box>
+            <Typography variant="h2" sx={{ ...bigTitle, fontSize: 'clamp(36px, min(4.6vw, 8.2vh), 74px)', mb: 2.2 }}>100% original, properly referenced</Typography>
+            <Typography sx={{ ...lede, color: palette.text, maxWidth: 620, mb: 'min(28px, 3vh)' }}>Written from scratch, checked for plagiarism and AI-generated text, and referenced the way your university asks. Pull a card to see your style.</Typography>
+            <ReferenceDemo />
+          </Box>
+          <Box component="dl" sx={{ m: 0 }}>
+            {levels.map(([title, text]) => (
+              <Box key={title} sx={{ borderTop: `1px solid ${palette.border}`, py: 2.4 }}>
+                <Typography component="dt" sx={{ fontFamily: display, fontSize: { xs: 26, md: 32 }, lineHeight: 1.15, mb: 0.6 }}>{title}</Typography>
+                <Typography component="dd" sx={{ m: 0, color: palette.text, fontSize: 17, lineHeight: 1.5 }}>{text}</Typography>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+      </Shot>
     </Box>
   );
 }

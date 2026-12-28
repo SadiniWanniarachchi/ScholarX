@@ -1,55 +1,60 @@
-import { useRef } from 'react';
-import { Box, Container, Grid, Typography } from '@mui/material';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
-import RequestQuoteRoundedIcon from '@mui/icons-material/RequestQuoteRounded';
-import PsychologyRoundedIcon from '@mui/icons-material/PsychologyRounded';
-import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
-import { SectionHeader, Reveal, glass } from './common';
-import { palette, gradient } from '../theme';
+import { useEffect, useRef, useState } from 'react';
+import { Box, Typography } from '@mui/material';
+import { bigTitle, wide } from './common';
+import { display, palette } from '../theme';
 
 const steps = [
-  { icon: <UploadFileRoundedIcon />, title: 'Share your brief', desc: 'Send your requirements, rubric, deadline and any files via the form or WhatsApp.' },
-  { icon: <RequestQuoteRoundedIcon />, title: 'Get a quote', desc: 'We review it and send a clear, fair price and timeline — no hidden costs.' },
-  { icon: <PsychologyRoundedIcon />, title: 'Expert at work', desc: 'A subject specialist researches and writes, with updates whenever you need them.' },
-  { icon: <TaskAltRoundedIcon />, title: 'Review & receive', desc: 'Get your work before the deadline, with free revisions until it fits your brief.' },
+  ['Share your brief', 'Fill in the form or message us on WhatsApp. Send your rubric and files in the chat or by email.'],
+  ['Get a quote', 'We review it and send a clear, fair price and timeline with no hidden costs.'],
+  ['An expert gets to work', 'A subject specialist researches and writes, with updates whenever you need them.'],
+  ['Review and receive', 'Get your work before the deadline, with free revisions until it fits your brief.'],
 ];
 
+// Stays on screen beside the clock while its hands move through the four steps
 export default function Process() {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 80%', 'end 60%'] });
-  const width = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
-
+  const box = useRef(null);
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const f = () => {
+      const r = box.current.getBoundingClientRect();
+      const p = -r.top / Math.max(1, r.height - window.innerHeight);
+      setActive(Math.min(3, Math.max(0, Math.floor(p * 4))));
+    };
+    f();
+    window.addEventListener('scroll', f, { passive: true });
+    return () => window.removeEventListener('scroll', f);
+  }, []);
+  const go = (i) => {
+    const top = box.current.getBoundingClientRect().top + window.scrollY + (box.current.offsetHeight - window.innerHeight) * ((i + 0.5) / 4);
+    if (window.__lenis) window.__lenis.scrollTo(top, { duration: 1 }); else window.scrollTo({ top });
+  };
   return (
-    <Box id="process" sx={{ py: { xs: 8, md: 14 } }}>
-      <Container maxWidth="lg">
-        <SectionHeader eyebrow="How it works" title="Four simple steps to" highlight="peace of mind" subtitle="A transparent process designed around busy students and professionals." />
-        <Box ref={ref} sx={{ position: 'relative' }}>
-          <Box sx={{ display: { xs: 'none', md: 'block' }, position: 'absolute', top: 36, left: '12.5%', right: '12.5%', height: 2, background: palette.border }}>
-            <Box component={motion.div} style={{ width }} sx={{ height: '100%', background: gradient, boxShadow: `0 0 16px ${palette.violet}` }} />
+    <Box component="section" id="process" ref={box} data-shot="clock" data-pin="" data-time={1665} data-time-end={1702} sx={{ height: { xs: '210svh', md: '270vh' } }}>
+      <Box sx={{ position: 'sticky', top: 0, height: '100svh', display: 'flex', alignItems: { xs: 'flex-end', md: 'center' }, pt: 10, pb: { xs: 4, md: 5 } }}>
+        <Box sx={wide}>
+          <Box sx={{ maxWidth: { md: '46%' } }}>
+            <Typography variant="h2" sx={{ ...bigTitle, fontSize: 'clamp(38px, min(5.4vw, 10vh), 88px)', mb: { xs: 2, md: '4.5vh' } }}>Four steps from brief to done</Typography>
+            <Box component="ol" sx={{ listStyle: 'none', p: 0, m: 0 }}>
+              {steps.map(([title, text], i) => {
+                const on = i === active;
+                return (
+                  <Box component="li" key={title} sx={{ display: 'grid', gridTemplateColumns: { xs: '32px 1fr', md: '52px 1fr' }, borderTop: `1px solid ${palette.border}`, py: { xs: 1, md: '1.5vh' } }}>
+                    <Typography aria-hidden sx={{ fontFamily: display, fontSize: { xs: 21, md: 28 }, lineHeight: 1.3, color: i <= active ? palette.lamp : palette.muted }}>{i + 1}</Typography>
+                    <Box>
+                      <Typography component="h3" sx={{ m: 0 }}>
+                        <Box component="button" type="button" onClick={() => go(i)} sx={{ all: 'unset', cursor: 'pointer', fontFamily: display, fontSize: { xs: 21, md: 28 }, lineHeight: 1.3, color: on ? palette.text : palette.muted, transition: 'color .3s', '&:hover': { color: palette.lamp }, '&:focus-visible': { outline: '3px solid #FFC65C', outlineOffset: '3px' } }}>{title}</Box>
+                      </Typography>
+                      <Box sx={{ display: 'grid', gridTemplateRows: on ? '1fr' : '0fr', transition: 'grid-template-rows .5s cubic-bezier(.2,.9,.2,1)' }}>
+                        <Typography sx={{ overflow: 'hidden', color: palette.text, fontSize: { xs: 16, md: 18 }, lineHeight: 1.5, maxWidth: 460, opacity: on ? 1 : 0, transition: 'opacity .4s' }}>{text}</Typography>
+                      </Box>
+                    </Box>
+                  </Box>
+                );
+              })}
+            </Box>
           </Box>
-          <Grid container spacing={3}>
-            {steps.map((s, i) => (
-              <Grid key={s.title} size={{ xs: 12, sm: 6, md: 3 }}>
-                <Reveal i={i} sx={{ textAlign: 'center', position: 'relative' }}>
-                  <Box
-                    component={motion.div}
-                    whileHover={{ rotate: 8, scale: 1.08 }}
-                    sx={{ width: 72, height: 72, mx: 'auto', mb: 3, borderRadius: '50%', display: 'grid', placeItems: 'center', background: `linear-gradient(135deg, color-mix(in srgb, ${palette.violet} ${palette.iconBgMix}, ${palette.bg}), color-mix(in srgb, ${palette.pink} ${palette.iconBgMix}, ${palette.bg}))`, border: `2px solid ${palette.violet}`, position: 'relative', boxShadow: `0 0 0 8px ${palette.bg}, 0 12px 30px -10px ${palette.violet}`, '& svg': { fontSize: 30, color: `color-mix(in srgb, ${palette.violetLight} ${palette.iconFgMix}, #ffffff)` } }}
-                  >
-                    {s.icon}
-                    <Box sx={{ position: 'absolute', top: -6, right: -6, width: 26, height: 26, borderRadius: '50%', background: gradient, color: '#fff', border: `2px solid ${palette.bg}`, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}>{i + 1}</Box>
-                  </Box>
-                  <Box sx={{ ...glass, p: 3, minHeight: 150 }}>
-                    <Typography variant="h6" sx={{ mb: 1 }}>{s.title}</Typography>
-                    <Typography color="text.secondary" sx={{ fontSize: 15, lineHeight: 1.7 }}>{s.desc}</Typography>
-                  </Box>
-                </Reveal>
-              </Grid>
-            ))}
-          </Grid>
         </Box>
-      </Container>
+      </Box>
     </Box>
   );
 }

@@ -19,3 +19,9 @@ export const CONTACT = {
     linkedin: '',
   },
 };
+
+// WhatsApp chat link, with an optional ready-made message
+export const waLink = (text) =>
+  `https://wa.me/${CONTACT.whatsapp}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
+
+export const WA_GREETING = 'Hi ScholarX! I need help with an assignment.';

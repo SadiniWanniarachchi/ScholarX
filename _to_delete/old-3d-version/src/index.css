@@ -1,0 +1,33 @@
+html { -webkit-text-size-adjust: 100%; background: #F5F7FF; }
+html.dark { background: #070B1E; }
+body { overflow-x: clip; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+* { -webkit-tap-highlight-color: transparent; }
+::selection { background: color-mix(in srgb, var(--mui-palette-brand-violet) 35%, transparent); }
+img { max-width: 100%; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Keyboard focus is always visible */
+:focus-visible { outline: 3px solid var(--mui-palette-brand-violet); outline-offset: 3px; }
+/* Material UI removes outlines from its own controls */
+.MuiButtonBase-root.Mui-focusVisible { outline: 3px solid var(--mui-palette-brand-violet); outline-offset: 3px; }
+.MuiAccordionSummary-root.Mui-focusVisible, .MuiMenuItem-root.Mui-focusVisible, .MuiListItemButton-root.Mui-focusVisible { outline-offset: -3px; }
+[data-tone='deep'] :focus-visible, [data-tone='deep'] .MuiButtonBase-root.Mui-focusVisible { outline-color: #fff; }
+footer .MuiButtonBase-root.Mui-focusVisible, footer :focus-visible { outline-color: var(--mui-palette-brand-cyan); }
+main:focus { outline: none; }
+
+/* Sections stop below the fixed navbar */
+section[id] { scroll-margin-top: 0; }
+#contact, #faq { scroll-margin-top: 20px; }
+html:not(.lenis) { scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--mui-palette-brand-bg); }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--mui-palette-brand-violet) 55%, var(--mui-palette-brand-bg)); border-radius: 10px; }
+
+@keyframes marquee { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-100%, 0, 0); } }
+@keyframes marqueeR { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+
+/* Movement is off: by the device setting or by the switch on the page (see motion.jsx) */
+html.still { scroll-behavior: auto !important; }
+html.still *, html.still *::before, html.still *::after { animation: none !important; transition-duration: 0.001ms !important; }

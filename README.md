@@ -6,7 +6,7 @@
 
 **Expert assignment and research help for students worldwide.**
 
-A modern, animated website for an academic support service, with light and dark modes, smooth scrolling and a WhatsApp-first contact flow.
+One continuous camera move through a photoreal library, from 11:47 pm to sunrise, with a WhatsApp-first contact flow.
 
 [**🌐 Live site**](https://scholarx-assignments.vercel.app) · [Features](#-features) · [Screenshots](#-screenshots) · [Getting started](#-getting-started) · [Deployment](#-deployment)
 
@@ -19,7 +19,7 @@ A modern, animated website for an academic support service, with light and dark 
 
 <br />
 
-![ScholarX in light and dark mode](docs/screenshots/modes.png)
+![The ScholarX home page](docs/screenshots/hero.png)
 
 </div>
 
@@ -33,100 +33,54 @@ This repository holds the ScholarX website: a single-page site where visitors ca
 
 ## ✨ Features
 
-### Design
-- 🌗 **Light and dark mode**: a small floating ☀️ / 🌙 button in the bottom-right corner switches modes, and the visitor's choice is remembered.
-  - **Light (default):** soft ice-blue page with pastel blue, lilac and sky aurora gradients, frosted cards, colourful icon tiles, navy contrast bands and a blue-to-purple call-to-action banner.
-  - **Dark:** deep midnight background with violet, cyan and amber glows and glass cards.
-- 🎨 **One colour system**: every colour for both modes lives in `src/theme.js`, so the whole site changes from one file.
-- 🧊 **Modern UI**: rounded cards, gradient headings, smooth hover effects and a 3D-style globe with glowing city points, connection arcs and an orbit ring.
+### The room
+The page is one night in a library. It is 11:47 pm at the top and the sun is up at the end. Scrolling moves the camera from place to place, and every place has a job:
 
-### Motion
-- 🧈 **Smooth scrolling** on mouse and trackpad with [Lenis](https://lenis.darkroom.engineering). Phones keep their native scrolling.
-- 🎬 **Animations**: rotating hero headline, 3D tilt card that follows the cursor, floating badges, scroll-reveal sections, an auto-scrolling subject strip and a scroll progress bar.
-- ♿ **Respects "reduce motion"** settings on the visitor's device.
+| Stop | What it says |
+| --- | --- |
+| The room, at night | Headline and quote button |
+| The desk | The six services. Each one has its object: brief, microscope, manuscript, red pencil, chart and slide |
+| The clock | The four steps. Its hands move as you scroll |
+| The shelves | Why ScholarX, referencing styles, academic levels |
+| The globe | Countries. Pick one and it turns there, or spin it by hand |
+| The window | FAQ, while the sky turns blue |
+| Sunrise | Quote form and closing |
+
+**How it works.** The room is modelled in Blender and path-traced as 62 key frames, each saved with its depth. In the browser, `src/scene/engine.js` pushes the two nearest frames out to their real depth and blends them, so the camera can move freely between them and lean with the pointer. On top of that it draws what has to be alive: rain on the glass, dust, steam, the clock hands, the globe, sunlight, and a torch when the lamp is off.
+
+- ⏯️ **Pause motion** in the hero, phone menu and footer. It starts from the device's "reduce motion" setting, and the choice is remembered.
+- 🧱 **Works without 3D**: with motion off, data saver on, or no WebGL, the same places are shown as still pictures.
+- 📉 **Adapts**: resolution drops on slower machines, and pictures load as the camera gets near them.
+- ♿ **Accessible**: skip link, visible keyboard focus, and text that is always real HTML.
 
 ### Content
-- 🏠 **Hero** with headline, call-to-action buttons and quick highlights
-- 📚 **6 services**: assignments & essays, research papers, dissertations & theses, data analysis, editing & proofreading, presentations
-- 🪜 **4-step process** from brief to delivery
-- 🛡️ **Why ScholarX**: originality, deadlines, confidentiality, free revisions, 24/7 support, plus undergraduate, postgraduate and professional levels
-- 🌍 **Worldwide section** with an animated globe and country list
-- ❓ **FAQ** accordion
+- 🗂️ **Library card demo**: pull a tab to see one real book referenced in APA, Harvard, MLA, IEEE, Chicago, OSCOLA or Vancouver.
+- 🎯 **One-tap quotes**: choosing a service or a country opens the quote form with it already filled in.
+- ❓ **FAQ**, readable by search engines
 - 📝 **Free quote form** (name, email, WhatsApp, country, service, level, deadline, word count, details)
 
 ### Contact
-- 💬 **WhatsApp in the navbar**: a round WhatsApp button sits next to "Get a Free Quote" on every screen size, so a chat with **+94 72 562 2773** is always one tap away. It also appears in the hero, contact cards and footer.
-- 📲 **"Send via WhatsApp"**: sends the filled-in quote form as a ready-made WhatsApp message
+- 💬 **WhatsApp in the navbar** on every screen size, so a chat with **+94 72 562 2773** is always one tap away. A quote button sits beside it, always visible.
+- 📲 **"Send on WhatsApp"** is the main form button until Formspree is set up. It opens WhatsApp with the request written out, with a way to reopen it or copy the message.
+- 💾 **Drafts are kept** in the visitor's own tab, so switching apps never loses a half-written request
 - 📞 **Tap to call** on **+94 76 630 8515**
 - ✉️ **Email** at **scholarxassignments@gmail.com**
 
-### Performance and mobile
-- 📱 **Responsive** from 320px phones to large desktops, with a slide-in mobile menu
-- ⚡ **Lighter on phones**: background effects are toned down, the globe pauses when it is off screen and the cursor glow only runs on desktop
+### Sharing
+- 🔗 Links such as `/#contact` open at that section
+- 🔎 Share image, structured data for the business and FAQ, sitemap and robots.txt
+- 📱 Responsive from 320px phones to large desktops
 
 ## 📸 Screenshots
 
-<table>
-  <tr>
-    <th width="50%">☀️ Light mode</th>
-    <th width="50%">🌙 Dark mode</th>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><b>Hero</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/hero.png" alt="Hero, light mode" /></td>
-    <td><img src="docs/screenshots/hero-dark.png" alt="Hero, dark mode" /></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><b>Services</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/services.png" alt="Services, light mode" /></td>
-    <td><img src="docs/screenshots/services-dark.png" alt="Services, dark mode" /></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><b>How it works</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/process.png" alt="Process, light mode" /></td>
-    <td><img src="docs/screenshots/process-dark.png" alt="Process, dark mode" /></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><b>Why ScholarX</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/why.png" alt="Why ScholarX, light mode" /></td>
-    <td><img src="docs/screenshots/why-dark.png" alt="Why ScholarX, dark mode" /></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><b>Worldwide service</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/global.png" alt="Worldwide, light mode" /></td>
-    <td><img src="docs/screenshots/global-dark.png" alt="Worldwide, dark mode" /></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><b>FAQ</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/faq.png" alt="FAQ, light mode" /></td>
-    <td><img src="docs/screenshots/faq-dark.png" alt="FAQ, dark mode" /></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><b>Contact and quote form</b></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/contact.png" alt="Contact, light mode" /></td>
-    <td><img src="docs/screenshots/contact-dark.png" alt="Contact, dark mode" /></td>
-  </tr>
-</table>
+| | |
+| --- | --- |
+| ![Services](docs/screenshots/services.png) | ![One service](docs/screenshots/research.png) |
+| ![Process](docs/screenshots/process.png) | ![Referencing](docs/screenshots/why.png) |
+| ![Worldwide](docs/screenshots/global.png) | ![FAQ](docs/screenshots/faq.png) |
+| ![Quote form](docs/screenshots/contact.png) | ![Sunrise](docs/screenshots/sunrise.png) |
 
-### 📱 Mobile
-
-<p align="center">
-  <img src="docs/screenshots/mobile-both.png" alt="Mobile view in light and dark mode" width="560" />
-</p>
+<p align="center"><img src="docs/screenshots/mobile.png" alt="The site on a phone" width="760" /></p>
 
 ## 🛠 Tech stack
 
@@ -134,8 +88,10 @@ This repository holds the ScholarX website: a single-page site where visitors ca
 | --- | --- |
 | UI library | [React 19](https://react.dev) |
 | Build tool | [Vite 8](https://vite.dev) |
-| Components and theming | [Material UI 9](https://mui.com) with Emotion and CSS-variable colour schemes |
+| Components and theming | [Material UI 9](https://mui.com) with Emotion and CSS variables |
 | Icons | MUI Icons |
+| 3D in the browser | [three.js](https://threejs.org) with custom shaders |
+| 3D scene | [Blender](https://www.blender.org) Cycles |
 | Animation | [Framer Motion](https://motion.dev) |
 | Smooth scrolling | [Lenis](https://github.com/darkroomengineering/lenis) |
 | Linting | oxlint |
@@ -185,45 +141,59 @@ export const CONTACT = {
 
 ### How the quote form is sent
 
-| Setup | What "Send request" does |
-| --- | --- |
-| `formspreeId` set | Sends the form to your inbox through [Formspree](https://formspree.io) |
-| `email` set, no `formspreeId` (current) | Opens the visitor's email app with the details filled in, addressed to scholarxassignments@gmail.com |
-| Neither set | Opens WhatsApp with the details as a message |
+| Setup | Main button | Second button |
+| --- | --- | --- |
+| `formspreeId` set (recommended) | "Send request" goes straight to your inbox through [Formspree](https://formspree.io) | "Send on WhatsApp" |
+| No `formspreeId` (current) | "Send on WhatsApp" opens WhatsApp with the message ready | "Send by email" opens the visitor's email app |
+| No `formspreeId` and no `email` | "Send on WhatsApp" | None |
 
-"Send via WhatsApp" always opens WhatsApp with the form details.
+**Why Formspree is recommended:** with WhatsApp or email, the visitor still has to press send in the other app. With Formspree, one tap is enough.
+
+### Student reviews: `src/data/reviews.js`
+
+Add real reviews there and a "What students say" section appears above the FAQ. It stays hidden while the list is empty.
+
+If you change the contact details or the domain, also update the matching lines in `index.html`, `public/robots.txt` and `public/sitemap.xml`.
+
+### Text: `src/data/`
+
+Services, FAQs, referencing examples and countries each have their own file there.
 
 ### Colours: `src/theme.js`
 
-Colours are grouped into `tokens.light` and `tokens.dark`: page and card colours, accent colours, the aurora blob colours (`blob1`–`blob3`), the navy bands (`band*`) and the call-to-action banner (`cta*`). Change a value there and it updates everywhere in that mode. Light mode is the default; to change that, edit `defaultMode` in `src/main.jsx`.
+`night` is the site; `paper` is for the quote form.
+
+### The room: `scene-source/`
+
+The Blender scripts that build and render the room are kept there for reference. They need Blender's Python module, the Poly Haven models and textures named in `room.py`, and about three hours on a small computer. The site itself only uses the finished pictures in `public/scene/`.
 
 ## 📁 Project structure
 
 ```
 ScholarX/
-├── docs/screenshots/       # README images (light and dark)
+├── docs/screenshots/       # README images
 ├── public/
-│   └── favicon.svg
+│   ├── scene/              # Key frames (.webp), their depth (_d.webp), globe map
+│   ├── flags/              # Country flags
+│   └── og.jpg, favicon.svg, apple-touch-icon.png, robots.txt, sitemap.xml
+├── scene-source/           # Blender scripts for the room
 ├── src/
-│   ├── components/
-│   │   ├── Navbar.jsx      # Navigation, WhatsApp button, mobile drawer, light/dark toggle
-│   │   ├── Hero.jsx        # Headline, call-to-action buttons, highlights
-│   │   ├── Marquee.jsx     # Scrolling subject strip
-│   │   ├── Services.jsx    # Service cards
-│   │   ├── Process.jsx     # Four-step timeline
-│   │   ├── WhyUs.jsx       # Benefits and academic levels
-│   │   ├── Global.jsx      # Animated globe and countries
-│   │   ├── Faq.jsx         # FAQ accordion
-│   │   ├── Contact.jsx     # Contact cards and quote form
-│   │   ├── Footer.jsx      # Footer, CTA banner, floating light/dark and back-to-top buttons
-│   │   └── common.jsx      # Shared section header and reveal animation
-│   ├── App.jsx             # Page layout, smooth scrolling, background effects
+│   ├── scene/
+│   │   ├── Scene.jsx       # Loads the engine, or shows still pictures
+│   │   ├── engine.js       # Camera, blending, globe, clock, dust, steam
+│   │   ├── shaders.js      # Depth warp, rain, sunlight, torch, globe
+│   │   ├── route.js        # Scroll position -> camera position
+│   │   ├── keys.json       # Where every key frame was taken from
+│   │   └── store.js        # What the page and the scene tell each other
+│   ├── components/         # Hero, Services, Process, WhyUs, Global, Reviews, Faq, Contact, Footer, Navbar
+│   │   └── common.jsx      # <Shot> is a camera stop, <Walk> the way to the next one
+│   ├── data/               # Text and lists used by the sections
+│   ├── motion.jsx          # Motion on/off switch
+│   ├── App.jsx             # Page layout and smooth scrolling
 │   ├── config.js           # Contact details
-│   ├── theme.js            # Light and dark colours, MUI theme
-│   ├── index.css           # Global styles and keyframes
-│   └── main.jsx            # App entry, theme provider
+│   └── theme.js, index.css, main.jsx
 ├── index.html              # Page title and SEO meta tags
-├── vercel.json             # Vercel build settings
+├── vercel.json             # Vercel settings
 └── vite.config.js
 ```
 
@@ -239,6 +209,10 @@ To deploy your own copy:
 4. Click **Deploy**.
 
 If pushes stop showing up on the live site, check **Project → Settings → Git** in Vercel and make sure it is connected to `SadiniWanniarachchi/ScholarX` with `main` as the production branch.
+
+## 🙏 Credits
+
+3D models and textures from [Poly Haven](https://polyhaven.com) (CC0). Typefaces: Gloock, Instrument Sans and EB Garamond from Google Fonts. Map data from [Natural Earth](https://www.naturalearthdata.com) (public domain). Flags from [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) (MIT).
 
 ## 📬 Contact
 

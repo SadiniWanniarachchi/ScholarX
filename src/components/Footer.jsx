@@ -1,107 +1,72 @@
-import { Box, Container, Grid, Typography, Stack, IconButton, Link, Fab, Zoom } from '@mui/material';
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import FacebookRoundedIcon from '@mui/icons-material/FacebookRounded';
-import InstagramIcon from '@mui/icons-material/Instagram';
-import LinkedInIcon from '@mui/icons-material/LinkedIn';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { Box, Button, Fab, Link, Typography, Zoom } from '@mui/material';
 import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
-import { Logo, ThemeToggle } from './Navbar';
-import { alpha, gradient, gradientText, palette } from '../theme';
-import { CONTACT } from '../config';
-import { Reveal } from './common';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { Shot, bigTitle, lede, wide } from './common';
+import { links } from './Navbar';
+import MotionSwitch from './MotionSwitch';
+import { display, palette } from '../theme';
+import { CONTACT, WA_GREETING, waLink } from '../config';
 
-export function CtaBanner() {
-  return (
-    <Container maxWidth="lg" sx={{ py: 6 }}>
-      <Reveal>
-        <Box sx={{ position: 'relative', overflow: 'hidden', borderRadius: 6, p: { xs: 5, md: 8 }, textAlign: 'center', background: palette.ctaBg, color: palette.ctaText, border: `1px solid ${palette.border}`, boxShadow: `0 30px 60px -30px ${alpha(palette.violet, 60)}` }}>
-          {[0, 1, 2].map((i) => (
-            <Box key={i} component={motion.div} animate={{ y: [0, -20, 0], x: [0, 15, 0] }} transition={{ duration: 6 + i * 2, repeat: Infinity, ease: 'easeInOut' }}
-              sx={{ position: 'absolute', width: 160 + i * 60, height: 160 + i * 60, borderRadius: '50%', border: `1px solid ${palette.ctaRing}`, top: `${-20 + i * 30}%`, left: i === 1 ? '75%' : `${-5 + i * 10}%` }} />
-          ))}
-          <Typography variant="h2" sx={{ position: 'relative', fontSize: { xs: 32, md: 48 }, mb: 2, color: palette.ctaText }}>
-            Deadline coming up? <Box component="span" sx={{ ...gradientText, background: palette.ctaHighlight, backgroundSize: '200% auto' }}>Let’s get started.</Box>
-          </Typography>
-          <Typography sx={{ position: 'relative', mb: 4, fontSize: 18, color: palette.ctaMuted }}>Get a free quote in minutes. No commitment, no hidden fees.</Typography>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ justifyContent: 'center', position: 'relative' }}>
-            <Box component="a" href="#contact" sx={{ px: 4, py: 1.6, borderRadius: 999, background: palette.ctaBtnBg, color: palette.ctaBtnText, fontWeight: 700, textDecoration: 'none', boxShadow: '0 12px 30px -12px rgba(0,0,0,.35)', transition: 'transform .2s', '&:hover': { transform: 'translateY(-2px)' } }}>Get a Free Quote</Box>
-            <Box component="a" href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" sx={{ px: 4, py: 1.6, borderRadius: 999, background: '#25D366', color: '#fff', fontWeight: 700, textDecoration: 'none', transition: 'transform .2s', '&:hover': { transform: 'translateY(-2px)' } }}>WhatsApp Us</Box>
-          </Stack>
-        </Box>
-      </Reveal>
-    </Container>
-  );
-}
-
-export function FloatingButtons() {
+export function BackToTop() {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const f = () => setShow(window.scrollY > 600);
-    f();
+    let last = window.scrollY;
+    // Only while scrolling back up, so the button never sits on the text being read
+    const f = () => {
+      const y = window.scrollY;
+      const form = document.getElementById('contact')?.getBoundingClientRect();
+      if (form && form.top < window.innerHeight && form.bottom > 0) { setShow(false); last = y; return; }
+      if (Math.abs(y - last) < 6) return;
+      setShow(y > 700 && y < last);
+      last = y;
+    };
     window.addEventListener('scroll', f, { passive: true });
     return () => window.removeEventListener('scroll', f);
   }, []);
+  const toTop = () => (window.__lenis ? window.__lenis.scrollTo(0, { duration: 2.4 }) : window.scrollTo({ top: 0 }));
   return (
-    <Stack spacing={1.2} sx={{ position: 'fixed', right: { xs: 14, md: 22 }, bottom: { xs: 14, md: 22 }, zIndex: 1200, alignItems: 'center' }}>
-      <Zoom in={show}>
-        <Fab size="small" onClick={() => (window.__lenis ? window.__lenis.scrollTo(0) : window.scrollTo({ top: 0, behavior: 'smooth' }))} sx={{ width: 42, height: 42, minHeight: 42, background: palette.bgSoft, color: 'text.primary', border: `1px solid ${palette.border}`, boxShadow: palette.cardShadow, '&:hover': { background: palette.violet, color: '#fff' } }} aria-label="Back to top">
-          <KeyboardArrowUpRoundedIcon />
-        </Fab>
-      </Zoom>
-      {/* Light / dark mode switch */}
-      <ThemeToggle sx={{ backdropFilter: 'blur(10px)', background: palette.navBg, boxShadow: `0 10px 28px -10px ${alpha(palette.violet, 55)}` }} />
-    </Stack>
+    <Zoom in={show} unmountOnExit>
+      <Fab size="small" onClick={toTop} aria-label="Back to top" sx={{ position: 'fixed', right: { xs: 14, md: 26 }, bottom: { xs: 14, md: 24 }, zIndex: 1100, width: 46, height: 46, background: '#1B110B', color: palette.text, border: `1px solid ${palette.border}`, '&:hover': { background: palette.lamp, color: palette.lampInk } }}><KeyboardArrowUpRoundedIcon /></Fab>
+    </Zoom>
   );
 }
 
+const line = { color: palette.text, textDecoration: 'none', fontSize: 17, py: 0.6, display: 'inline-block', '&:hover': { color: palette.lamp } };
+const social = [['Facebook', CONTACT.socials.facebook], ['Instagram', CONTACT.socials.instagram], ['LinkedIn', CONTACT.socials.linkedin]].filter(([, href]) => href);
+
 export default function Footer() {
-  const cols = [
-    ['Services', [['Assignments', '#services'], ['Research Papers', '#services'], ['Dissertations', '#services'], ['Data Analysis', '#services']]],
-    ['Company', [['How it works', '#process'], ['Why us', '#why'], ['FAQ', '#faq'], ['Contact', '#contact']]],
-  ];
   return (
-    <Box component="footer" sx={{ background: palette.bandBg, color: palette.bandText, borderTop: `1px solid ${palette.bandBorder}`, pt: 8, pb: 4, mt: 6 }}>
-      <Container maxWidth="lg">
-        <Grid container spacing={5}>
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Logo color={palette.bandText} />
-            <Typography color={palette.bandMuted} sx={{ mt: 2, maxWidth: 360, lineHeight: 1.7 }}>
-              Academic research and writing support for students and professionals around the world.
-            </Typography>
-            <Stack direction="row" spacing={1} sx={{ mt: 3 }}>
-              {[[<FacebookRoundedIcon key="f" />, CONTACT.socials.facebook, 'Facebook'], [<InstagramIcon key="i" />, CONTACT.socials.instagram, 'Instagram'], [<LinkedInIcon key="l" />, CONTACT.socials.linkedin, 'LinkedIn'], [<WhatsAppIcon key="w" />, `https://wa.me/${CONTACT.whatsapp}`, 'WhatsApp']].filter(([, href]) => href).map(([icon, href, label]) => (
-                <IconButton key={label} href={href} target="_blank" rel="noopener" aria-label={label} sx={{ border: `1px solid ${palette.bandBorder}`, color: palette.bandMuted, '&:hover': { color: '#fff', background: gradient } }}>{icon}</IconButton>
-              ))}
-            </Stack>
-          </Grid>
-          {cols.map(([title, links]) => (
-            <Grid key={title} size={{ xs: 6, md: 2 }}>
-              <Typography sx={{ fontWeight: 700, mb: 2 }}>{title}</Typography>
-              <Stack spacing={1.2}>
-                {links.map(([l, h]) => (
-                  <Link key={l} href={h} underline="none" sx={{ color: palette.bandMuted, '&:hover': { color: palette.cyan } }}>{l}</Link>
-                ))}
-              </Stack>
-            </Grid>
-          ))}
-          <Grid size={{ xs: 12, md: 4 }}>
-            <Typography sx={{ fontWeight: 700, mb: 2 }}>Contact</Typography>
-            <Stack spacing={1.2}>
-              <Link href={`https://wa.me/${CONTACT.whatsapp}`} target="_blank" rel="noopener" underline="none" sx={{ color: palette.bandMuted, whiteSpace: 'nowrap', '&:hover': { color: '#25D366' } }}>WhatsApp: {CONTACT.whatsappDisplay}</Link>
-              <Link href={`tel:${CONTACT.mobile}`} underline="none" sx={{ color: palette.bandMuted, whiteSpace: 'nowrap', '&:hover': { color: palette.cyan } }}>Mobile: {CONTACT.mobileDisplay}</Link>
-              {CONTACT.email && <Link href={`mailto:${CONTACT.email}`} underline="none" sx={{ color: palette.bandMuted, overflowWrap: 'anywhere', '&:hover': { color: palette.cyan } }}>Email: {CONTACT.email}</Link>}
-            </Stack>
-          </Grid>
-        </Grid>
-        <Typography color={palette.bandMuted} sx={{ fontSize: 12, mt: 6, lineHeight: 1.7, opacity: 0.7 }}>
-          Disclaimer: Work provided by ScholarX is intended for research, reference and learning purposes. Clients are responsible for using it in line with their institution’s academic integrity policies.
-        </Typography>
-        <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between', mt: 3, pt: 3, borderTop: `1px solid ${palette.bandBorder}` }}>
-          <Typography color={palette.bandMuted} sx={{ fontSize: 14 }}>© {new Date().getFullYear()} ScholarX. All rights reserved.</Typography>
-          <Typography color={palette.bandMuted} sx={{ fontSize: 14 }}>Made with care for students worldwide 🌍</Typography>
-        </Stack>
-      </Container>
+    <Box component="footer">
+      <Shot shot="morning" time={1841} sx={{ minHeight: '118svh', alignItems: { xs: 'flex-end', md: 'center' } }}>
+        <Box sx={{ maxWidth: 760 }}>
+          <Typography variant="h2" sx={{ ...bigTitle, fontSize: 'clamp(46px, 7.4vw, 124px)', mb: 2.5 }}>Morning. You’re ready.</Typography>
+          <Typography sx={{ ...lede, color: palette.text, mb: 4 }}>Careful research, honest communication and work you can learn from. Tell us the topic and the date.</Typography>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.4 }}>
+            <Button variant="contained" size="large" href="#contact" sx={{ px: 3.4, py: 1.9, fontSize: 17.5 }}>Get a free quote</Button>
+            <Button variant="outlined" size="large" href={waLink(WA_GREETING)} target="_blank" rel="noopener" startIcon={<WhatsAppIcon />} sx={{ px: 3, py: 1.9, fontSize: 17.5 }}>Chat on WhatsApp</Button>
+          </Box>
+        </Box>
+      </Shot>
+      <Box sx={{ position: 'relative', zIndex: 6, background: 'linear-gradient(transparent, #0C0806 120px)', pt: '150px', overflow: 'hidden' }}>
+        <Box sx={{ ...wide, display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: '1.3fr 1fr 1.4fr' }, gap: { xs: 4, md: 6 } }}>
+          <Typography sx={{ gridColumn: { xs: '1 / -1', md: 'auto' }, color: palette.muted, fontSize: 17, lineHeight: 1.6, maxWidth: 340 }}>Academic research and writing support for students and professionals around the world.</Typography>
+          <Box component="nav" aria-label="Footer" sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' }, display: 'grid', gridTemplateColumns: '1fr 1fr', alignContent: 'start' }}>
+            {links.map(([l, h]) => <Box key={h}><Link href={h} sx={line}>{l}</Link></Box>)}
+          </Box>
+          <Box sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' }, display: 'grid', alignContent: 'start', justifyItems: 'start' }}>
+            <Link href={waLink()} target="_blank" rel="noopener" sx={line}>WhatsApp {CONTACT.whatsappDisplay}</Link>
+            <Link href={`tel:${CONTACT.mobile}`} sx={line}>Call {CONTACT.mobileDisplay}</Link>
+            {CONTACT.email && <Link href={`mailto:${CONTACT.email}`} sx={{ ...line, overflowWrap: 'anywhere' }}>{CONTACT.email}</Link>}
+            {social.map(([l, h]) => <Link key={l} href={h} target="_blank" rel="noopener" sx={line}>{l}</Link>)}
+          </Box>
+        </Box>
+        <Box sx={{ ...wide, mt: 6, display: 'flex', flexWrap: 'wrap', columnGap: 6, rowGap: 2, alignItems: 'end', justifyContent: 'space-between', color: palette.muted }}>
+          <Typography sx={{ fontSize: 14.5, lineHeight: 1.6, maxWidth: 720 }}>Disclaimer: Work provided by ScholarX is intended for research, reference and learning purposes. Clients are responsible for using it in line with their institution’s academic integrity policies.</Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}><Typography sx={{ fontSize: 14.5 }}>© {new Date().getFullYear()} ScholarX</Typography><MotionSwitch /></Box>
+        </Box>
+        <Typography aria-hidden sx={{ fontFamily: display, fontSize: '24.2vw', lineHeight: 0.78, letterSpacing: '-0.045em', textAlign: 'center', whiteSpace: 'nowrap', mt: { xs: 5, md: 4 }, mb: '-0.055em', pt: '0.06em', backgroundImage: 'linear-gradient(178deg, #FFE0A0 8%, #D8913B 45%, #4A2A10 92%)', backgroundClip: 'text', color: 'transparent', userSelect: 'none' }}>ScholarX</Typography>
+      </Box>
     </Box>
   );
 }

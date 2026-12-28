@@ -1,28 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Box } from '@mui/material';
-import { motion } from 'framer-motion';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import Marquee from './components/Marquee';
 import Services from './components/Services';
 import Process from './components/Process';
 import WhyUs from './components/WhyUs';
 import Global from './components/Global';
+import Reviews from './components/Reviews';
 import Faq from './components/Faq';
 import Contact from './components/Contact';
-import Footer, { CtaBanner, FloatingButtons } from './components/Footer';
-import { alpha, palette } from './theme';
+import Footer, { BackToTop } from './components/Footer';
+import { Shot, Title, Walk } from './components/common';
+import Scene from './scene/Scene';
+import { useMotionSwitch } from './motion';
+import { palette } from './theme';
 
 // Buttery smooth scrolling (mouse wheel / trackpad). Touch devices keep their native scrolling.
-function useSmoothScroll() {
+function useSmoothScroll(motion) {
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!motion) return undefined;
     const lenis = new Lenis({
       duration: 1.1,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      anchors: { offset: -76 },
+      anchors: true, // the offset comes from scroll-margin-top in index.css
+      prevent: (node) => !!node.closest?.('.MuiModal-root'), // keep the page still behind menus
     });
     let raf;
     const loop = (time) => {
@@ -36,81 +39,63 @@ function useSmoothScroll() {
       lenis.destroy();
       delete window.__lenis;
     };
-  }, []);
+  }, [motion]);
 }
 
-function useIsDesktop() {
-  const query = '(min-width: 900px) and (pointer: fine)';
-  const [desk, setDesk] = useState(() => typeof window !== 'undefined' && window.matchMedia(query).matches);
+// The browser looks for #contact before React has drawn it, so open shared section links here
+function useOpenAtSection() {
   useEffect(() => {
-    const m = window.matchMedia(query);
-    const f = () => setDesk(m.matches);
-    m.addEventListener('change', f);
-    return () => m.removeEventListener('change', f);
+    const id = window.location.hash.slice(1);
+    if (!id || id === 'top') return undefined;
+    let live = true;
+    const jump = () => { if (live && window.scrollY < 5) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }); };
+    // Wait for the fonts, which change the page height, but not for long
+    Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(jump);
+    return () => { live = false; };
   }, []);
-  return desk;
 }
 
-function Aurora({ animate }) {
-  const blobs = [
-    { c: palette.blob1, s: 620, t: '-12%', l: '-10%', d: 22 },
-    { c: palette.blob3, s: 520, t: '15%', l: '68%', d: 26 },
-    { c: palette.blob2, s: 440, t: '58%', l: '8%', d: 30 },
-  ];
-  return (
-    <Box aria-hidden sx={{ position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none', overflow: 'hidden', transform: 'translateZ(0)' }}>
-      {blobs.map((b, i) => (
-        <Box
-          key={i}
-          component={motion.div}
-          animate={animate ? { x: [0, 80, -60, 0], y: [0, -60, 40, 0], scale: [1, 1.15, 0.95, 1] } : undefined}
-          transition={{ duration: b.d, repeat: Infinity, ease: 'easeInOut' }}
-          sx={{
-            position: 'absolute', top: b.t, left: b.l, borderRadius: '50%', background: b.c, willChange: animate ? 'transform' : 'auto',
-            width: { xs: b.s * 0.6, md: b.s }, height: { xs: b.s * 0.6, md: b.s },
-            filter: { xs: 'blur(80px)', md: 'blur(140px)' }, opacity: { xs: `calc(${palette.blobOpacity} * 1.25)`, md: palette.blobOpacity },
-          }}
-        />
-      ))}
-    </Box>
-  );
-}
-
-function CursorGlow() {
-  useEffect(() => {
-    const el = document.getElementById('cursor-glow');
-    let x = 0; let y = 0; let raf = 0;
-    const paint = () => { raf = 0; if (el) el.style.transform = `translate3d(${x - 200}px, ${y - 200}px, 0)`; };
-    const move = (e) => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(paint); };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => { window.removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
-  }, []);
-  return (
-    <Box id="cursor-glow" aria-hidden sx={{ position: 'fixed', top: 0, left: 0, width: 400, height: 400, borderRadius: '50%', pointerEvents: 'none', zIndex: 1, willChange: 'transform', background: `radial-gradient(circle, ${alpha(palette.violet, 10)}, transparent 60%)` }} />
-  );
-}
-
+// One continuous camera move through a library, from 11:47 pm to sunrise. Each <Shot> is a stop, each <Walk> the way to the next.
 export default function App() {
-  useSmoothScroll();
-  const desktop = useIsDesktop();
+  const { motion } = useMotionSwitch();
+  useSmoothScroll(motion);
+  useOpenAtSection();
+  // Picking a service or a country pre-fills the quote form
+  const [picked, setPicked] = useState(null);
+  const pickService = useCallback((service) => setPicked({ service }), []);
+  const pickCountry = useCallback((country) => setPicked({ country }), []);
+
   return (
     <>
-      <Aurora animate={desktop} />
-      {desktop && <CursorGlow />}
-      <Navbar />
-      <Box component="main" sx={{ position: 'relative', zIndex: 2, overflowX: 'clip' }}>
-        <Hero />
-        <Marquee />
-        <Services />
-        <Process />
-        <WhyUs />
-        <Global />
-        <Faq />
-        <CtaBanner />
-        <Contact />
+      <Box component="a" href="#main" sx={{ position: 'fixed', top: 12, left: 12, zIndex: 2000, px: 2.5, py: 1.5, borderRadius: '3px', background: palette.lamp, color: palette.lampInk, fontWeight: 700, textDecoration: 'none', transform: 'translateY(-200%)', '&:focus': { transform: 'none' } }}>
+        Skip to content
       </Box>
-      <Box sx={{ position: 'relative', zIndex: 2 }}><Footer /></Box>
-      <FloatingButtons />
+      <Scene />
+      <Navbar />
+      <Box sx={{ position: 'relative', zIndex: 1, overflowX: 'clip' }}>
+        <Box component="main" id="main" tabIndex={-1}>
+          <Hero />
+          <Walk h={90} />
+          <Services onPick={pickService} />
+          <Walk h={45} />
+          <Process />
+          <Walk h={110} />
+          <WhyUs />
+          <Walk h={120} />
+          <Global onPick={pickCountry} />
+          <Walk h={90} />
+          <Reviews />
+          <Faq />
+          <Walk h={35} />
+          <Shot shot="dawn" time={1824} dim={0.1} id="contact" sx={{ pt: { xs: 12, md: 15 } }}>
+            <Title sub="No obligation. We usually reply within minutes." sx={{ mb: { xs: 3, md: 4.5 }, textShadow: '0 1px 30px rgba(20,8,0,.6)', '& p': { color: palette.text } }}>Get your free quote</Title>
+            <Contact picked={picked} />
+          </Shot>
+          <Walk h={60} />
+        </Box>
+        <Footer />
+      </Box>
+      <BackToTop />
     </>
   );
 }

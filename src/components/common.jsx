@@ -1,67 +1,33 @@
-import { Box, Typography, Chip } from '@mui/material';
-import { motion } from 'framer-motion';
-import { alpha, gradientText, palette } from '../theme';
+import { Box, Typography } from '@mui/material';
+import { palette } from '../theme';
 
-export const fadeUp = {
-  hidden: { opacity: 0, y: 28 },
-  show: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, delay: Math.min(i * 0.08, 0.4), ease: [0.22, 1, 0.36, 1] },
-  }),
-};
+export const wide = { width: '100%', maxWidth: 1480, mx: 'auto', px: { xs: 2.5, sm: 4, md: 7 } };
+export const bigTitle = { fontSize: 'clamp(42px, min(6vw, 11.4vh), 96px)' };
+export const lede = { fontSize: { xs: 17, md: 20 }, lineHeight: 1.55, color: palette.text, maxWidth: 520 };
 
-export function Reveal({ children, i = 0, ...rest }) {
+// One stop of the camera. `shot` is a key frame name from scene/keys.json; `time` is minutes since midnight (24 * 60 and up is the next morning).
+// On phones the picture is at the top of the screen, so the words sit in the lower part.
+export function Shot({ shot, until, time, timeEnd, dim, side, children, sx, inner, ...rest }) {
   return (
     <Box
-      component={motion.div}
-      variants={fadeUp}
-      initial="hidden"
-      whileInView="show"
-      viewport={{ once: true, amount: 0.15, margin: '0px 0px -40px 0px' }}
-      custom={i}
+      component="section"
+      {...{ 'data-shot': shot, 'data-until': until, 'data-time': time, 'data-time-end': timeEnd, 'data-dim': dim, 'data-side': side }}
+      sx={{ position: 'relative', minHeight: '100svh', display: 'flex', alignItems: { xs: 'flex-end', md: 'center' }, py: { xs: 5, md: 12 }, ...sx, '@media (min-width: 900px) and (max-height: 820px)': { pt: '96px', pb: '36px' } }}
       {...rest}
     >
-      {children}
+      <Box sx={{ ...wide, ...inner }}>{children}</Box>
     </Box>
   );
 }
 
-export function SectionHeader({ eyebrow, title, highlight, subtitle, align = 'center' }) {
+// Empty scroll distance in which the camera travels to the next stop
+export const Walk = ({ h = 70 }) => <Box aria-hidden sx={{ height: { xs: `${Math.round(h * 0.45)}vh`, md: `${Math.round(h * 0.82)}vh` } }} />;
+
+export function Title({ children, sub, sx }) {
   return (
-    <Reveal sx={{ textAlign: align, mb: { xs: 6, md: 8 }, maxWidth: 760, mx: align === 'center' ? 'auto' : 0 }}>
-      <Chip
-        label={eyebrow}
-        sx={{
-          mb: 2,
-          fontWeight: 700,
-          letterSpacing: 1.5,
-          fontSize: 12,
-          textTransform: 'uppercase',
-          color: palette.violetLight,
-          background: alpha(palette.violet, 12),
-          border: `1px solid ${alpha(palette.violet, 35)}`,
-        }}
-      />
-      <Typography variant="h2" sx={{ fontSize: { xs: 30, sm: 38, md: 50 }, mb: 2, lineHeight: 1.15 }}>
-        {title}{' '}
-        <Box component="span" sx={gradientText}>
-          {highlight}
-        </Box>
-      </Typography>
-      {subtitle && (
-        <Typography color="text.secondary" sx={{ fontSize: { xs: 15.5, md: 18 }, lineHeight: 1.7 }}>
-          {subtitle}
-        </Typography>
-      )}
-    </Reveal>
+    <Box sx={{ mb: { xs: 3, md: 'min(40px, 4.4vh)' }, ...sx }}>
+      <Typography variant="h2" sx={bigTitle}>{children}</Typography>
+      {sub && <Typography sx={{ ...lede, mt: 2.5 }}>{sub}</Typography>}
+    </Box>
   );
 }
-
-export const glass = {
-  background: palette.card,
-  border: `1px solid ${palette.border}`,
-  backdropFilter: { xs: 'none', md: 'blur(14px)' },
-  boxShadow: palette.cardShadow,
-  borderRadius: 5,
-};

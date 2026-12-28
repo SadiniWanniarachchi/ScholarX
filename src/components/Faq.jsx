@@ -1,50 +1,40 @@
 import { useState } from 'react';
-import { Box, Container, Accordion, AccordionSummary, AccordionDetails, Typography } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Typography } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import { SectionHeader, Reveal } from './common';
-import { alpha, palette } from '../theme';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import { Shot, Title } from './common';
+import { display, palette } from '../theme';
+import { waLink } from '../config';
+import { FAQS } from '../data/faqs';
 
-const faqs = [
-  ['How do I place an order?', 'Fill in the contact form below or message us on WhatsApp with your topic, academic level, word count, deadline and any guidelines. We’ll reply with a quote and timeline.'],
-  ['How is the price calculated?', 'Pricing depends on academic level, word count, complexity and deadline. You always get a clear quote before any work begins — no hidden fees.'],
-  ['Do you work with students outside Sri Lanka?', 'Yes. We support students worldwide and adapt to your university’s requirements, referencing style and local timezone.'],
-  ['Is my information kept private?', 'Absolutely. Your personal details and files are kept strictly confidential and are never shared with third parties.'],
-  ['What if I need changes?', 'We offer free revisions in line with your original brief. Just tell us what needs to change.'],
-  ['Which subjects do you cover?', 'Business, IT, engineering, nursing, law, psychology, economics, education and many more. If you have a niche topic, ask us — we’ll tell you honestly if we can help.'],
-  ['How will I receive my work?', 'We deliver by email or WhatsApp in your preferred format (Word, PDF, PowerPoint, Excel, code files, etc.).'],
-];
+// Lets search engines read the questions and answers
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+});
 
 export default function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <Box id="faq" sx={{ py: { xs: 8, md: 14 } }}>
-      <Container maxWidth="md">
-        <SectionHeader eyebrow="FAQ" title="Questions?" highlight="We’ve got answers" />
-        {faqs.map(([q, a], i) => (
-          <Reveal key={q} i={i * 0.5}>
-            <Accordion
-              expanded={open === i}
-              onChange={() => setOpen(open === i ? -1 : i)}
-              disableGutters
-              elevation={0}
-              sx={{
-                mb: 1.5, borderRadius: '18px !important', background: palette.card, border: `1px solid ${open === i ? alpha(palette.violet, 50) : palette.border}`,
-                transition: 'border-color .3s', '&::before': { display: 'none' },
-              }}
-            >
-              <AccordionSummary
-                expandIcon={<AddRoundedIcon sx={{ color: palette.violetLight, transition: 'transform .3s', transform: open === i ? 'rotate(45deg)' : 'none' }} />}
-                sx={{ px: 3, py: 1, '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': { transform: 'none' } }}
-              >
-                <Typography sx={{ fontWeight: 700, fontSize: 17 }}>{q}</Typography>
+    <Shot shot="window" until="blue" time={1768} timeEnd={1792} dim={0.22} id="faq" sx={{ minHeight: { xs: '110svh', md: '130svh' }, pt: { xs: '38svh', md: 12 } }}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      <Box sx={{ maxWidth: { md: '54%' } }}>
+        <Title>Questions, answered</Title>
+        <Box sx={{ borderTop: `1px solid ${palette.lamp}`, background: { xs: 'transparent', md: 'linear-gradient(90deg, rgba(12,8,6,.55), rgba(12,8,6,.30))' } }}>
+          {FAQS.map(([q, a], i) => (
+            <Accordion key={q} expanded={open === i} onChange={() => setOpen(open === i ? -1 : i)} disableGutters elevation={0} square slotProps={{ heading: { component: 'h3' } }} sx={{ background: 'transparent', borderBottom: `1px solid ${palette.border}`, '&::before': { display: 'none' } }}>
+              <AccordionSummary id={`faq-q${i}`} aria-controls={`faq-a${i}`} expandIcon={<AddRoundedIcon sx={{ color: palette.lamp }} />} sx={{ px: { xs: 0, md: 2 }, py: 0.8, '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': { transform: 'rotate(45deg)' }, '&:hover': { color: palette.lamp } }}>
+                <Typography component="span" sx={{ fontFamily: display, fontSize: { xs: 20, md: 25 }, lineHeight: 1.25, pr: 2 }}>{q}</Typography>
               </AccordionSummary>
-              <AccordionDetails sx={{ px: 3, pb: 3, pt: 0 }}>
-                <Typography color="text.secondary" sx={{ lineHeight: 1.8 }}>{a}</Typography>
+              <AccordionDetails sx={{ px: { xs: 0, md: 2 }, pb: 3, pt: 0, pr: { md: 9 } }}>
+                <Typography sx={{ lineHeight: 1.6, fontSize: 17.5, color: palette.text }}>{a}</Typography>
               </AccordionDetails>
             </Accordion>
-          </Reveal>
-        ))}
-      </Container>
-    </Box>
+          ))}
+        </Box>
+        <Button variant="outlined" href={waLink('Hi ScholarX! I have a question.')} target="_blank" rel="noopener" startIcon={<WhatsAppIcon />} sx={{ mt: 3 }}>Ask something else on WhatsApp</Button>
+      </Box>
+    </Shot>
   );
 }

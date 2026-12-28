@@ -1,168 +1,101 @@
 import { useEffect, useState } from 'react';
-import {
-  AppBar, Toolbar, Box, Button, IconButton, Drawer, List, ListItemButton, ListItemText, Container, Typography,
-} from '@mui/material';
+import { Box, Button, Drawer, IconButton, List, ListItemButton, Typography } from '@mui/material';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
-import AutoStoriesRoundedIcon from '@mui/icons-material/AutoStoriesRounded';
-import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
-import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
-import { useColorScheme } from '@mui/material/styles';
-import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import { CONTACT } from '../config';
-import { alpha, gradient, palette } from '../theme';
+import { WA_GREETING, waLink } from '../config';
+import { alpha, display, palette, whatsappGreen } from '../theme';
+import { timeLabel, useScene } from '../scene/store';
+import MotionSwitch from './MotionSwitch';
 
-const links = [
-  ['Services', '#services'],
-  ['Process', '#process'],
-  ['Why Us', '#why'],
-  ['Global', '#global'],
-  ['FAQ', '#faq'],
-  ['Contact', '#contact'],
-];
+export const links = [['Services', '#services'], ['Process', '#process'], ['Why us', '#why'], ['Worldwide', '#global'], ['FAQ', '#faq'], ['Contact', '#contact']];
 
-export function Logo({ color = 'text.primary' }) {
+export function Logo({ size = 27 }) {
   return (
-    <Box component="a" href="#top" sx={{ display: 'flex', alignItems: 'center', gap: 1.2, textDecoration: 'none', color: 'inherit' }}>
-      <Box sx={{ width: 40, height: 40, borderRadius: 3, background: gradient, display: 'grid', placeItems: 'center', boxShadow: `0 8px 24px -6px ${alpha(palette.violet, 70)}` }}>
-        <AutoStoriesRoundedIcon sx={{ color: '#fff', fontSize: 22 }} />
+    <Box component="a" href="#top" aria-label="ScholarX, back to top" sx={{ fontFamily: display, fontSize: { xs: size - 3, sm: size }, whiteSpace: 'nowrap', letterSpacing: '-0.02em', lineHeight: 1, color: 'inherit', textDecoration: 'none', py: 1 }}>
+      Scholar<Box component="span" sx={{ color: palette.lamp }}>X</Box>
+    </Box>
+  );
+}
+
+// How far the night has gone in the library behind the page: 11:47 pm at the top, sunrise at the end
+function NightClock() {
+  const clock = useScene('clock');
+  const past = (clock - 1427) / 414;
+  return (
+    <Box aria-hidden sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center', gap: 1.4, ml: 2.5, textShadow: '0 1px 12px rgba(0,0,0,.8)' }}>
+      <Box sx={{ width: 92, height: 2, background: alpha(palette.text, 28), position: 'relative', display: { md: 'none', lg: 'block' } }}>
+        <Box sx={{ position: 'absolute', inset: 0, background: palette.lamp, transformOrigin: '0 0', transform: `scaleX(${Math.min(1, past)})` }} />
       </Box>
-      <Typography sx={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, letterSpacing: '-0.02em', color }}>
-        Scholar<Box component="span" sx={{ color: palette.cyan }}>X</Box>
-      </Typography>
+      <Typography component="span" sx={{ fontFamily: display, fontSize: 18, whiteSpace: 'nowrap', color: palette.muted }}>{timeLabel(clock)}</Typography>
     </Box>
   );
 }
 
-export function ThemeToggle({ sx }) {
-  const { mode, systemMode, setMode } = useColorScheme();
-  const current = (mode === 'system' ? systemMode : mode) || 'light';
-  const isDark = current === 'dark';
-  return (
-    <IconButton
-      onClick={() => setMode(isDark ? 'light' : 'dark')}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      title={isDark ? 'Light mode' : 'Dark mode'}
-      sx={{ width: 44, height: 44, border: `1px solid ${palette.border}`, color: 'text.primary', background: palette.card, boxShadow: palette.cardShadow, overflow: 'hidden', '&:hover': { borderColor: palette.violet, background: palette.card }, ...sx }}
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        <Box
-          key={current}
-          component={motion.span}
-          initial={{ y: 18, rotate: -90, opacity: 0 }}
-          animate={{ y: 0, rotate: 0, opacity: 1 }}
-          exit={{ y: -18, rotate: 90, opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          sx={{ display: 'grid', placeItems: 'center' }}
-        >
-          {isDark ? <LightModeRoundedIcon sx={{ fontSize: 21, color: '#FFB547' }} /> : <DarkModeRoundedIcon sx={{ fontSize: 20, color: palette.violet }} />}
-        </Box>
-      </AnimatePresence>
-    </IconButton>
-  );
-}
-
-// Small round WhatsApp button for one-tap chat
-export function WhatsAppButton({ sx }) {
-  return (
-    <Box
-      component={motion.a}
-      href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent('Hi ScholarX! I need help with an assignment.')}`}
-      target="_blank"
-      rel="noopener"
-      aria-label="Chat with us on WhatsApp"
-      title="Chat on WhatsApp"
-      whileHover={{ scale: 1.08 }}
-      whileTap={{ scale: 0.94 }}
-      sx={{
-        position: 'relative', width: 42, height: 42, flexShrink: 0, borderRadius: '50%', display: 'grid', placeItems: 'center',
-        background: 'linear-gradient(135deg, #2EE06F 0%, #1FB955 100%)', color: '#fff', textDecoration: 'none',
-        boxShadow: '0 8px 20px -8px rgba(37,211,102,.75)',
-        '&::after': {
-          content: '""', position: 'absolute', inset: -4, borderRadius: '50%', border: '2px solid rgba(37,211,102,.55)',
-          animation: 'waPulse 2.2s ease-out infinite',
-        },
-        ...sx,
-      }}
-    >
-      <WhatsAppIcon sx={{ fontSize: 23 }} />
-    </Box>
-  );
+function useActiveSection() {
+  const [active, setActive] = useState('');
+  useEffect(() => {
+    const f = () => {
+      const middle = window.innerHeight * 0.55;
+      const now = links.findLast(([, href]) => document.querySelector(href)?.getBoundingClientRect().top <= middle);
+      setActive(now ? now[1] : '');
+    };
+    f();
+    window.addEventListener('scroll', f, { passive: true });
+    return () => window.removeEventListener('scroll', f);
+  }, []);
+  return active;
 }
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
-
+  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection();
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const f = () => setScrolled(window.scrollY > 40);
+    f();
+    window.addEventListener('scroll', f, { passive: true });
+    return () => window.removeEventListener('scroll', f);
   }, []);
 
   return (
     <>
-      <AppBar
-        elevation={0}
-        color="transparent"
-        sx={{
-          background: scrolled ? palette.navBg : 'transparent',
-          backdropFilter: scrolled ? 'blur(18px)' : 'none',
-          borderBottom: scrolled ? `1px solid ${palette.border}` : '1px solid transparent',
-          transition: 'all .35s ease',
-        }}
-      >
-        <Container maxWidth="lg">
-          <Toolbar disableGutters sx={{ height: scrolled ? 68 : 84, transition: 'height .35s' }}>
-            <Logo />
-            <Box sx={{ flex: 1 }} />
-            <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 0.5, mr: 2 }}>
-              {links.map(([label, href]) => (
-                <Button
-                  key={href}
-                  href={href}
-                  sx={{
-                    color: 'text.secondary', px: 2, position: 'relative',
-                    '&:hover': { color: 'text.primary', background: 'transparent' },
-                    '&::after': { content: '""', position: 'absolute', left: '50%', bottom: 6, width: 0, height: 2, background: gradient, transition: 'all .3s', transform: 'translateX(-50%)', borderRadius: 2 },
-                    '&:hover::after': { width: '50%' },
-                  }}
-                >
-                  {label}
-                </Button>
-              ))}
-            </Box>
-            <WhatsAppButton sx={{ mr: { xs: 0.5, sm: 1.5 } }} />
-            <Button variant="contained" href="#contact" sx={{ display: { xs: 'none', sm: 'inline-flex' } }}>
-              Get a Free Quote
-            </Button>
-            <IconButton onClick={() => setOpen(true)} sx={{ display: { md: 'none' }, ml: 1, color: 'text.primary' }} aria-label="Open menu">
-              <MenuRoundedIcon />
-            </IconButton>
-          </Toolbar>
-        </Container>
-        <Box component={motion.div} style={{ scaleX }} sx={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 2, background: gradient, transformOrigin: '0%' }} />
-      </AppBar>
-
-      <Drawer anchor="right" open={open} onClose={() => setOpen(false)} PaperProps={{ sx: { width: 280, background: palette.bgSoft, p: 2 } }}>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+      <Box component="header" sx={{ position: 'fixed', inset: '0 0 auto', zIndex: 1100, '&::before': { content: '""', position: 'absolute', inset: '0 0 -30px', background: 'linear-gradient(rgba(12,8,6,.97) 55%, rgba(12,8,6,.80) 74%, transparent)', opacity: scrolled ? 1 : 0, transition: 'opacity .4s', pointerEvents: 'none' } }}>
+        <Box sx={{ position: 'relative', height: { xs: 66, md: 80 }, px: { xs: 2, sm: 4, md: 7 }, display: 'flex', alignItems: 'center', gap: { xs: 0.8, sm: 1 } }}>
           <Logo />
-          <IconButton onClick={() => setOpen(false)} aria-label="Close menu"><CloseRoundedIcon /></IconButton>
+          <NightClock />
+          <Box component="nav" aria-label="Main" sx={{ display: { xs: 'none', md: 'flex' }, ml: 'auto', mr: { md: 1, lg: 2.5 } }}>
+            {links.map(([label, href]) => {
+              const on = active === href;
+              return (
+                <Box key={href} component="a" href={href} aria-current={on ? 'true' : undefined} sx={{ px: { md: 1.3, lg: 1.9 }, py: 1.4, fontSize: 15.5, fontWeight: 550, textDecoration: 'none', whiteSpace: 'nowrap', color: on ? palette.lamp : palette.text, textShadow: '0 1px 12px rgba(0,0,0,.7)', '&:hover': { color: palette.lamp } }}>
+                  {label}
+                </Box>
+              );
+            })}
+          </Box>
+          <IconButton href={waLink(WA_GREETING)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat on WhatsApp" sx={{ ml: { xs: 'auto', md: 0 }, width: { xs: 42, sm: 46 }, height: { xs: 42, sm: 46 }, color: '#fff', background: whatsappGreen, '&:hover': { background: '#0A6B36' } }}><WhatsAppIcon /></IconButton>
+          <Button variant="contained" href="#contact" sx={{ py: 1.35, px: { xs: 1.6, sm: 2.6 }, fontSize: { xs: 15, sm: 16 }, whiteSpace: 'nowrap' }}>Free quote</Button>
+          <IconButton onClick={() => setOpen(true)} aria-label="Open menu" sx={{ display: { md: 'none' }, mr: -1.2, width: 46, height: 46, color: palette.text }}><MenuRoundedIcon /></IconButton>
         </Box>
-        <List>
+      </Box>
+
+      <Drawer anchor="right" open={open} onClose={() => setOpen(false)} slotProps={{ paper: { 'aria-label': 'Menu', sx: { width: '100%', maxWidth: 440, background: '#120B07', p: 2.5, display: 'flex' } } }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+          <Logo />
+          <IconButton onClick={() => setOpen(false)} aria-label="Close menu" sx={{ width: 46, height: 46, color: palette.text }}><CloseRoundedIcon /></IconButton>
+        </Box>
+        <List component="nav" aria-label="Main" sx={{ py: 0 }}>
           {links.map(([label, href]) => (
-            <ListItemButton key={href} component="a" href={href} onClick={() => setOpen(false)} sx={{ borderRadius: 3 }}>
-              <ListItemText primary={label} primaryTypographyProps={{ fontWeight: 600 }} />
+            <ListItemButton key={href} component="a" href={href} onClick={() => setOpen(false)} sx={{ px: 0.5, py: 0.9, borderBottom: `1px solid ${palette.border}` }}>
+              <Typography component="span" sx={{ fontFamily: display, fontSize: 34, lineHeight: 1.25, color: active === href ? palette.lamp : palette.text }}>{label}</Typography>
             </ListItemButton>
           ))}
         </List>
-        <Button variant="contained" href="#contact" onClick={() => setOpen(false)} fullWidth sx={{ mt: 2 }}>
-          Get a Free Quote
-        </Button>
+        <Box sx={{ mt: 'auto', pt: 3, display: 'grid', gap: 1.2 }}>
+          <MotionSwitch />
+          <Button variant="contained" size="large" href="#contact" onClick={() => setOpen(false)}>Get a free quote</Button>
+        </Box>
       </Drawer>
     </>
   );
