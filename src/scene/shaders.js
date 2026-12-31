@@ -101,14 +101,15 @@ vec4 view(vec2 uv, float k, out float depth){
 
 void main(){
   vec2 ndc = vUv * 2. - 1.;
-  float k = t, shine = 0.;
+  float k = t, shine = 0., gloom = 1.;
   if (torchOn > .5){ // same camera, lamp off and lamp on: the pointer is a torch until the lamp is lit
     vec2 d = (vUv - torch) * vec2(aspect, 1.);
-    float beam = smoothstep(.34, .02, length(d) + .012 * sin(atan(d.y, d.x) * 5.)) * .92;
+    float beam = smoothstep(tall > .5 ? .25 : .34, .02, length(d) + .012 * sin(atan(d.y, d.x) * 5.)) * .92;
     if (tall > .5) shine = beam * (1. - lamp); // a finger hides a lot, so the torch is stronger on phones
     k = clamp(max(lamp, beam), 0., 1.);
+    if (tall > .5) gloom = mix(.5, 1., k); // small screens: a clear difference between on and off
   }
-  float z; vec3 c = view(vUv, k, z).rgb; c = 1. - pow(1. - c, vec3(1. + shine * 1.6)); float dist = metres(z);
+  float z; vec3 c = view(vUv, k, z).rgb; c = (1. - pow(1. - c, vec3(1. + shine * 1.6))) * gloom; float dist = metres(z);
   vec3 ray = az + ndc.x * ax + ndc.y * ay; // z component along the view is 1
 
   if (ray.y > .05 && rain > .001){

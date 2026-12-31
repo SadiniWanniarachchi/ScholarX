@@ -319,7 +319,8 @@ export async function start(canvas, { phone, onReady, onLost }) {
   function paint(place, { now, dt, time, shift = 0, clip = 0, top = 0, edge = 0 }) {
     const s = place.s;
     // At the first stop there are two photos from the same spot, lamp off and lamp on
-    const dusk = Math.abs(s - HERO) < 0.02 && (state.lamp === 0 || lamp.v < 0.995) && !state.still;
+    const past = Math.abs(s - HERO); const reachOfDark = phone ? 0.55 : 0.02;
+    const dusk = past < reachOfDark && (state.lamp === 0 || lamp.v < 0.995) && !state.still;
     let [i, t] = read(s);
     if (dusk) { i = HERO - 1; t = 1; }
     const A = hold(i, true); const B = t > 0 || !phone ? hold(i + 1, true) : null;
@@ -392,14 +393,16 @@ export async function start(canvas, { phone, onReady, onLost }) {
     });
 
     // lamp: off when the visitor arrives, then it is lit
-    const away = Math.abs(s - HERO) >= 0.02;
+    // Phones: the switch works while the first page is on screen, and the lamp comes back softly as the camera walks to the desk
+    const away = past >= reachOfDark; const walked = phone ? clamp((past - 0.25) / 0.3, 0, 1) : 0; const back = walked * walked * (3 - 2 * walked);
     const lit = away ? 1 : state.lamp;
     lamp.v = away ? 1 : lamp.v + (lit - lamp.v) * (1 - Math.exp(-dt * (lit ? 5 : 9)));
     const flick = lit && lamp.v < 0.96 && live ? lamp.v * (0.62 + 0.38 * Math.sin(now * 0.09) * Math.sin(now * 0.041)) : lamp.v;
     J.torchOn.value = dusk ? 1 : 0;
     J.t.value = J.torchOn.value ? 0 : t; J.solo.value = phone && !(t > 0) ? 1 : 0;
-    J.lamp.value = dusk ? Math.max(flick, 0) : 1;
-    J.torch.value.set(pointer.seen && live ? pointer.x * 0.5 + 0.5 : 0.62 + Math.sin(time * 0.5) * 0.05, pointer.seen && live ? pointer.y * 0.5 + 0.5 : 0.42);
+    J.lamp.value = dusk ? Math.max(flick, back, 0) : 1;
+    if (phone && !(pointer.seen && live)) J.torch.value.set(0.5 + Math.sin(time * 0.7) * 0.2, 0.66 + Math.sin(time * 0.43) * 0.05); // until a finger takes it, the torch wanders over the desk
+    else J.torch.value.set(pointer.seen && live ? pointer.x * 0.5 + 0.5 : 0.62 + Math.sin(time * 0.5) * 0.05, pointer.seen && live ? pointer.y * 0.5 + 0.5 : 0.42);
     const sun = clamp((s - (DAWN - 1)) / 1, 0, 1);
     J.sun.value = phone ? sun * 1.7 : sun; // the tall view looks down, away from the sun, so its rays need help
      J.rain.value = 1 - clamp((s - (DAWN - 1.7)) / 1.2, 0, 1);
@@ -427,7 +430,7 @@ export async function start(canvas, { phone, onReady, onLost }) {
     hands.visible = facing.z < -0.1 && camera.position.y < 0.94 && (s < SHELVES - 0.5 || s > GLOBE + 0.5);
     // the shade behind the words covers these too
     const cover = (v) => { if (phone) return 1 - clamp((place.dim - 0.2) * 1.4, 0, 1); const q = tmp.copy(v).project(camera).x * 0.5 + 0.5; const w = place.side < 0 ? clamp((0.78 - q) / 0.5, 0, 1) : place.side > 0 ? clamp((q - 0.22) / 0.5, 0, 1) : 0; return 1 - w * 0.9 * Math.abs(place.side); };
-    const lightHere = dusk ? Math.max(0.1, lamp.v) : 1;
+    const lightHere = dusk ? Math.max(0.1, lamp.v, back) : 1;
     const onClock = cover(CLOCK);
     hands.children.forEach((h) => { h.material.opacity = (h === hour || h === minute ? 1 : 0.34) * lightHere * (1 - place.dim) * onClock; });
     motes.visible = live === 1; steam.visible = live === 1 && s < SHELVES && ld > 0.1;

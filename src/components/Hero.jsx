@@ -12,7 +12,7 @@ import { setScene, useScene } from '../scene/store';
 import { useMotionSwitch } from '../motion';
 import { palette, whatsappGreen } from '../theme';
 
-const onPicture = { width: 46, height: 46, borderRadius: '3px', color: palette.text, background: 'rgba(12,8,6,.62)', border: `1px solid ${palette.border}` };
+const onPicture = { width: 58, height: 56, display: 'grid', placeContent: 'center', justifyItems: 'center', gap: '1px', fontSize: 12.5, fontWeight: 600, lineHeight: 1.1, '&:hover, &:active': { background: 'rgba(60,38,20,.8)' }, borderRadius: '3px', color: palette.text, background: 'rgba(12,8,6,.62)', border: `1px solid ${palette.border}` };
 const lines = ['Your deadline', 'is close. We’re', 'still up.'];
 
 export default function Hero() {
@@ -27,10 +27,10 @@ export default function Hero() {
       <Box sx={{ display: 'none', [PORTRAIT]: { display: 'block' } }}>
         {motion && dark && lamp === 0 && <Box sx={{ position: 'absolute', inset: '62px 0 auto', height: tall(42), touchAction: 'none' }} />}
         <Box sx={{ position: 'absolute', top: 74, right: 16, display: 'grid', gap: 1, justifyItems: 'end' }}>
-          <IconButton onClick={toggle} aria-label={motion ? 'Pause motion' : 'Turn on 3D motion'} sx={onPicture}>{motion ? <PauseRoundedIcon /> : <PlayArrowRoundedIcon />}</IconButton>
-          {motion && status === 'on' && <IconButton aria-pressed={lamp === 1} aria-label="Desk lamp" onClick={flip} sx={onPicture}>{lamp ? <LightbulbIcon sx={{ color: palette.lamp }} /> : <LightbulbOutlinedIcon />}</IconButton>}
+          <IconButton onClick={toggle} aria-label={motion ? 'Pause motion' : 'Turn on 3D motion'} sx={onPicture}>{motion ? <PauseRoundedIcon /> : <PlayArrowRoundedIcon />}{motion ? 'Pause' : '3D'}</IconButton>
+          {motion && status === 'on' && <IconButton aria-pressed={lamp === 1} aria-label="Desk lamp" onClick={flip} sx={onPicture}>{lamp ? <LightbulbIcon sx={{ color: palette.lamp }} /> : <LightbulbOutlinedIcon />}Lamp</IconButton>}
         </Box>
-        {motion && dark && lamp === 0 && <Typography role="status" sx={{ position: 'absolute', top: 74, left: 20, right: 76, fontSize: 16, lineHeight: 1.4, textShadow: '0 1px 8px #000' }}>Drag your finger over the picture to shine a torch.</Typography>}
+        {motion && dark && lamp === 0 && <Typography role="status" sx={{ position: 'absolute', top: 74, left: 20, right: 90, fontSize: 16, lineHeight: 1.4, textShadow: '0 1px 8px #000' }}>Drag your finger over the picture to shine a torch.</Typography>}
       </Box>
       <Typography variant="h1" aria-label={lines.join(' ')} sx={{ fontSize: 'clamp(45px, min(7.3vw, 13vh), 128px)', lineHeight: 0.99, [PORTRAIT]: { fontSize: `clamp(38px, min(12.4vw, ${tall(6.9)}), 76px)` }, [SIDEWAYS]: { fontSize: 'clamp(34px, 11vh, 52px)' }, mb: { xs: 2, md: 3.2 }, textShadow: '0 2px 40px rgba(0,0,0,.45)' }}>
         {lines.map((l, i) => (
