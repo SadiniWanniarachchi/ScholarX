@@ -17,8 +17,8 @@ export default function QuickBar({ onPick }) {
       const h = window.innerHeight;
       const cta = document.querySelector('[data-hero-action]')?.getBoundingClientRect();
       const form = document.getElementById('contact')?.getBoundingClientRect();
-      // The section whose heading is on screen. The next one takes over when its own heading comes up from behind the bar.
-      const middle = [...document.querySelectorAll('[data-shot]')].reverse().find((e) => (e.querySelector('h1, h2, h3') || e).getBoundingClientRect().top < h - 110);
+      // The section that fills most of the screen: by then the heading of the one before has left
+      const middle = [...document.querySelectorAll('[data-shot]')].reverse().find((e) => e.getBoundingClientRect().top < h * 0.38);
       const next = { show: !!cta && cta.bottom < 60 && !(form && form.top < h * 0.7), shot: middle?.dataset.shot || '' };
       setNow((o) => (o.show === next.show && o.shot === next.shot ? o : next));
     };
@@ -31,6 +31,7 @@ export default function QuickBar({ onPick }) {
   const place = useScene('country');
   const country = now.shot === 'globe' ? place : '';
   const service = SERVICES.find((s) => s.shot === now.shot);
+  const label = service ? `Quote: ${service.short || service.title}` : country ? `Quote: ${country}` : 'Get a free quote';
 
   return (
     <Box
@@ -45,7 +46,7 @@ export default function QuickBar({ onPick }) {
       }}
     >
       <Button variant="contained" href="#contact" onClick={() => { if (service) onPick({ service: service.form }); else if (country) onPick({ country }); }} sx={{ flex: 1, minWidth: 0, height: 54, px: 1.5, fontSize: 17, whiteSpace: 'nowrap' }}>
-        {service ? `Quote: ${service.short || service.title}` : country ? `Quote: ${country}` : 'Get a free quote'}
+        <Box component="span" key={label} className="roll">{label}</Box>
       </Button>
       <IconButton href={waLink(service ? `Hi ScholarX! I’d like help with: ${service.form}.` : WA_GREETING)} target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" sx={{ width: 54, height: 54, borderRadius: '3px', color: '#fff', background: whatsappGreen, boxShadow: `0 0 0 1px ${palette.border}`, '&:hover': { background: '#0A6B36' } }}><WhatsAppIcon /></IconButton>
     </Box>

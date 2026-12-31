@@ -40,8 +40,9 @@ void main(){
 export const joinVertex = /* glsl */ `out vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`;
 export const joinFragment = /* glsl */ `
 precision highp float;
-uniform sampler2D a, b, za, zb;
+uniform sampler2D a, b, za, zb, city; uniform float pane; // phones: the view outside, photographed without the window
 uniform float line, open, edge, solo; // phones: where the words begin, how softly the page begins, only one photo in use
+uniform float soft, wet, fall, sky, bare; uniform vec3 expo, sunAt; // phones: focus, water shadows, lamp falloff, how much sunrise, exposure and tint, where the sun is
 uniform float t, time, lamp, torchOn, rain, sun, dim, side, tall, live, aspect;
 uniform vec2 torch, nf, lampAt; uniform float lampSize;
 uniform vec3 eye, ax, ay, az; // camera basis scaled so that world ray = az + ndc.x*ax + ndc.y*ay
@@ -85,6 +86,7 @@ vec3 drops(vec2 p, float size, float speed, float keep){
   return v;
 }
 
+float trust = 1.; // how much of what we see here a photo really saw
 vec4 view(vec2 uv, float k, out float depth){
   if (solo > .5){ depth = texture(za, uv).r; return vec4(texture(a, uv).rgb, 1.); }
   vec4 A = texture(a, uv), B = texture(b, uv);
@@ -95,7 +97,7 @@ vec4 view(vec2 uv, float k, out float depth){
   if (torchOn > .5){ wa = 1. - k; wb = k; }
   if (A.a > .3 && B.a > .3){ float r = ma / mb; wa *= r > 1.10 ? .12 : 1.; wb *= r < .91 ? .12 : 1.; }
   float w = wa + wb + 1e-6;
-  depth = wb > wa ? db : da;
+  depth = wb > wa ? db : da; trust = (A.a * wa + B.a * wb) / w;
   return vec4((A.rgb * wa + B.rgb * wb) / w, 1.);
 }
 
@@ -109,8 +111,27 @@ void main(){
     k = clamp(max(lamp, beam), 0., 1.);
     if (tall > .5) gloom = mix(.5, 1., k); // small screens: a clear difference between on and off
   }
-  float z; vec3 c = view(vUv, k, z).rgb; c = (1. - pow(1. - c, vec3(1. + shine * 1.6))) * gloom; float dist = metres(z);
+  float z; vec3 c = view(vUv, k, z).rgb; float seen = trust;
+  if (soft > .0006){ // the lens finds its focus as a page arrives: a disc of samples, turned at every pixel so it reads as film and not as a pattern
+    float a0 = h1(gl_FragCoord.xy) * 6.2832; vec3 acc = c * c; float zz;
+    for (float i = 1.; i < 11.; i++){
+      float r = sqrt(i / 10.), an = a0 + i * 2.39996;
+      vec3 q = view(clamp(vUv + vec2(cos(an) / aspect, sin(an)) * r * soft, .001, .999), k, zz).rgb; acc += q * q;
+    }
+    c = sqrt(acc / 11.);
+  }
+  c = (1. - pow(1. - c, vec3(1. + shine * 1.6))) * gloom; float dist = metres(z);
   vec3 ray = az + ndc.x * ax + ndc.y * ay; // z component along the view is 1
+
+  // Behind the panes the camera sees the real outside, so nothing smears round the window bars while it walks
+  if (pane > .5 && ray.y > .05){
+    float at = (2.45 - eye.y) / ray.y; vec2 p = (eye + ray * at).xz;
+    float g = opening(p) * bars(p);
+    if (g > .01 && (dist > at + .05 || seen < .3)){
+      c = mix(c, texture(city, vec2(ray.x / .30, ray.z / .55) / ray.y * .5 + .5).rgb * .96 * gloom, g);
+      if (g > .5) dist = 45.;
+    }
+  }
 
   if (ray.y > .05 && rain > .001){
     float at = (2.45 - eye.y) / ray.y;
@@ -135,20 +156,45 @@ void main(){
     }
   }
 
+  if (tall > .5){
+    vec3 at = eye + ray * dist;
+    // One exposure for the whole night: paper close to the lamp is held back, dark corners are lifted, and light falls off away from the lamp
+    c *= expo * mix(1., .50, fall * smoothstep(.22, .80, length((vUv - vec2(.52, .70)) * vec2(aspect * 1.25, 1.))));
+    // Rain runs down the window, and its shadows run over whatever lies on the desk
+    if (wet > .01 && at.y < 1.9){
+      vec2 q = at.xy * vec2(15., 11.) + vec2(sin(at.y * 21.) * .25, time * .42);
+      vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f);
+      float n = mix(mix(h1(i), h1(i + vec2(1., 0.)), f.x), mix(h1(i + vec2(0., 1.)), h1(i + 1.), f.x), f.y);
+      c *= 1. + wet * (n - .5) * smoothstep(.70, .76, at.z);
+    }
+    // A lamp is never perfectly still
+    c *= 1. + .022 * (sin(time * 1.7) * .6 + sin(time * 2.9 + 1.) * .4) * live * smoothstep(.02, .20, c.r - c.b) * (1. - sun);
+  }
+
   // Early sun through the panes
+  float core = 0.;
   if (sun > .002){
-    vec3 s = normalize(vec3(.36, 1., .215));
-    float len = min(dist, 6.5); float step_ = len / 11.; float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); float acc = 0.;
+    vec3 s = normalize(sunAt);
+    if (sky > .001){ // the sun itself climbs from behind the skyline
+      vec3 g = normalize(ray); float close = max(dot(g, s), 0.); float out_ = step(30., dist);
+      float open_ = out_ * smoothstep(.50, .66, c.g);
+      float disc = smoothstep(.99885, .99925, close); core = max(disc * open_, pow(close, 900.) * .8 * open_);
+      c = mix(c, vec3(1., .95, .80), disc * open_ * sky);
+      c += (vec3(1., .74, .40) * pow(close, 420.) * .70 * mix(.35, 1., open_) + vec3(1., .50, .20) * pow(close, 46.) * .34) * out_ * sky;
+    }
+    float len = min(dist, 6.5); float step_ = len / 11.; float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))); if (tall > .5) j = fract(j + floor(time * 24.) * .618034); float acc = 0.;
     for (float i = 0.; i < 11.; i++){
       vec3 p = eye + ray * (i + j) * step_;
       if (p.y > 2.15) continue;
       vec2 w = (p + s * (2.15 - p.y) / s.y).xz;
-      acc += opening(w) * bars(w) * (.75 + .25 * sin(p.x * 5. + p.z * 7. + time * .3));
+      acc += opening(w) * mix(bars(w), 1., sky) * (.75 + .25 * sin(p.x * 5. + p.z * 7. + time * .3));
     }
     float look = max(dot(normalize(ray), s), 0.); float toward = look * look * look * look * look;
     vec3 glow = vec3(1., .58, .26) * acc / 11. * len * (.030 + .17 * toward) + vec3(1., .55, .22) * pow(look, 60.) * .42;
-    c = 1. - (1. - c) * (1. - clamp(glow * sun, 0., .8));
+    c = 1. - (1. - min(c, 1.)) * (1. - clamp(glow * sun, 0., .8));
   }
+
+  if (sky > .001){ c = min(c, vec3(1., mix(.90, .965, core), mix(.80, .85, core))); c.b = max(c.b, c.g * .76 * smoothstep(.56, .84, c.g)); } // the brightest light stays warm white instead of turning green
 
   // Air around the lamp
   if (lampSize > 0.){
@@ -164,10 +210,10 @@ void main(){
     // While the camera walks, what lies below the desk top stays in the dark
     vec3 spot = eye + ray * dist; // not beyond the window, where the city lies lower than the desk
     float under = (1. - smoothstep(.50, .75, spot.z)) * (1. - smoothstep(1.9, 2.3, spot.y)) * smoothstep(0., .22, open);
-    c = mix(c, vec3(.047, .031, .024), under);
+    c = mix(c, vec3(.047, .031, .024), under * .45 * (1. - bare));
     float low = 1. - smoothstep(line - .06, line + .15, vUv.y);
-    c = mix(c, vec3(.047, .031, .024), max(low * .90 * (1. - open * .92), dim));
-    c = mix(c, vec3(.047, .031, .024), (1. - smoothstep(.0, .16, vUv.y)) * .8);
+    c = mix(c, vec3(.047, .031, .024), max(low * .90 * (1. - max(open, bare) * .92), dim));
+    c = mix(c, vec3(.047, .031, .024), (1. - smoothstep(.0, .16, vUv.y)) * .8 * (1. - bare));
     c *= 1. - .55 * smoothstep(.87, 1., vUv.y);
   } else {
     float left = (1. - smoothstep(.16, .70, x)) * max(-side, 0.), right = smoothstep(.30, .84, x) * max(side, 0.);
@@ -183,11 +229,11 @@ void main(){
 // 3. Dust in the light, and steam above the tea
 export const moteVertex = /* glsl */ `
 precision highp float;
-attribute vec4 seed; uniform float time, px, sun; varying float vA;
+attribute vec4 seed; uniform float time, px, sun, kick; varying float vA;
 void main(){
   vec3 p = position;
   p += vec3(sin(time * .11 + seed.x * 40.), cos(time * .09 + seed.y * 40.), sin(time * .13 + seed.z * 40.)) * (.07 + .10 * seed.w);
-  p.z += mod(time * .012 * (seed.w - .4), 1.) * .3;
+  p.z += mod(time * .012 * (seed.w - .4), 1.) * .3 + kick * (.05 + .09 * seed.w);
   vec4 v = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * v;
   float d = -v.z;
@@ -201,7 +247,7 @@ export const moteFragment = /* glsl */ `
 precision highp float; varying float vA; uniform float on;
 void main(){ vec2 d = gl_PointCoord - .5; float a = smoothstep(.5, .05, length(d)); gl_FragColor = vec4(vec3(1., .76, .46) * a * vA * .55 * on, 1.); }`;
 export const steamVertex = /* glsl */ `
-varying vec2 vUv; uniform vec3 right; void main(){ vUv = uv; vec3 p = vec3(1.31, .72, .865) + right * position.x * .075 + vec3(0., 0., position.y * .20 + .10); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
+varying vec2 vUv; uniform vec3 right; uniform float kick; void main(){ vUv = uv; vec3 p = vec3(1.31, .72, .865) + right * (position.x * .075 + kick * .05 * uv.y * uv.y) + vec3(0., 0., position.y * .20 * (1. - abs(kick) * .25) + .10); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
 export const steamFragment = /* glsl */ `
 precision highp float; varying vec2 vUv; uniform float time, on;
 float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }

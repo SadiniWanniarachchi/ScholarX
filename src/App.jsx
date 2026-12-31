@@ -70,6 +70,19 @@ function useSteadyHeight() {
   }, []);
 }
 
+// Marks a section with data-in when its heading comes on screen, once. The movements that hang on it are in index.css.
+function useCues() {
+  useEffect(() => {
+    const watch = new IntersectionObserver((list) => list.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.closest('[data-cue]')?.setAttribute('data-in', '');
+      watch.unobserve(e.target);
+    }), { rootMargin: '99999px 0px -112px 0px' }); // everything above the action bar, also what a jump has passed
+    document.querySelectorAll('[data-cue]').forEach((s) => { const h = s.querySelector('h1, h2, h3'); if (h) watch.observe(h); });
+    return () => watch.disconnect();
+  }, []);
+}
+
 // The browser looks for #contact before React has drawn it, so open shared section links here
 function useOpenAtSection() {
   useEffect(() => {
@@ -89,6 +102,7 @@ export default function App() {
   useSmoothScroll(motion);
   useOpenAtSection();
   useSteadyHeight();
+  useCues();
   // Picking a service or a country pre-fills the quote form
   const [picked, setPicked] = useState(null);
   const pickService = useCallback((service) => setPicked({ service }), []);

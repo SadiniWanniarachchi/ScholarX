@@ -3,6 +3,7 @@ import { AnimatePresence } from 'framer-motion';
 import * as m from 'framer-motion/m';
 import { Box, Typography } from '@mui/material';
 import { PORTRAIT, SIDEWAYS, Shot, Title, Walk, bigTitle, lede, tall, useSwipeRow } from './common';
+import { Words } from './Words';
 import { display, palette } from '../theme';
 import { REFERENCE_STYLES } from '../data/references';
 
@@ -73,7 +74,7 @@ export default function WhyUs() {
       <Shot shot="shelfB" time={1730} dim={0.34} inner={{ [PORTRAIT]: { pt: tall(22) } }}>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', lg: 'minmax(0,1.25fr) minmax(0,1fr)' }, gap: { xs: 6, lg: 10 }, [PORTRAIT]: { gap: 4.5 }, alignItems: 'end' }}>
           <Box>
-            <Typography variant="h2" sx={{ ...bigTitle, fontSize: 'clamp(36px, min(4.6vw, 8.2vh), 74px)', mb: 2.2, [PORTRAIT]: { fontSize: 'clamp(34px, 9.8vw, 56px)' }, [SIDEWAYS]: { fontSize: 30 } }}>100% original, properly referenced</Typography>
+            <Typography variant="h2" sx={{ ...bigTitle, fontSize: 'clamp(36px, min(4.6vw, 8.2vh), 74px)', mb: 2.2, [PORTRAIT]: { fontSize: 'clamp(34px, 9.8vw, 56px)' }, [SIDEWAYS]: { fontSize: 30 } }}><Words>100% original, properly referenced</Words></Typography>
             <Typography sx={{ ...lede, color: palette.text, maxWidth: 620, mb: 'min(28px, 3vh)' }}>Written from scratch, checked for plagiarism and AI-generated text, and referenced the way your university asks. Pull a card to see your style.</Typography>
             <ReferenceDemo />
           </Box>

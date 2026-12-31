@@ -12,7 +12,7 @@ import { setScene, useScene } from '../scene/store';
 import { useMotionSwitch } from '../motion';
 import { palette, whatsappGreen } from '../theme';
 
-const onPicture = { width: 58, height: 56, display: 'grid', placeContent: 'center', justifyItems: 'center', gap: '1px', fontSize: 12.5, fontWeight: 600, lineHeight: 1.1, '&:hover, &:active': { background: 'rgba(60,38,20,.8)' }, borderRadius: '3px', color: palette.text, background: 'rgba(12,8,6,.62)', border: `1px solid ${palette.border}` };
+const onPicture = { width: 58, height: 56, display: 'grid', placeContent: 'center', justifyItems: 'center', gap: '1px', fontFamily: 'inherit', fontSize: 13, fontWeight: 600, lineHeight: 1.1, '&:hover, &:active': { background: 'rgba(60,38,20,.8)' }, borderRadius: '3px', color: palette.text, background: 'rgba(12,8,6,.62)', border: `1px solid ${palette.border}` };
 const lines = ['Your deadline', 'is close. We’re', 'still up.'];
 
 export default function Hero() {
@@ -32,7 +32,7 @@ export default function Hero() {
         </Box>
         {motion && dark && lamp === 0 && <Typography role="status" sx={{ position: 'absolute', top: 74, left: 20, right: 90, fontSize: 16, lineHeight: 1.4, textShadow: '0 1px 8px #000' }}>Drag your finger over the picture to shine a torch.</Typography>}
       </Box>
-      <Typography variant="h1" aria-label={lines.join(' ')} sx={{ fontSize: 'clamp(45px, min(7.3vw, 13vh), 128px)', lineHeight: 0.99, [PORTRAIT]: { fontSize: `clamp(38px, min(12.4vw, ${tall(6.9)}), 76px)` }, [SIDEWAYS]: { fontSize: 'clamp(34px, 11vh, 52px)' }, mb: { xs: 2, md: 3.2 }, textShadow: '0 2px 40px rgba(0,0,0,.45)' }}>
+      <Typography variant="h1" aria-label={lines.join(' ')} sx={{ fontSize: 'clamp(45px, min(7.3vw, 13vh), 128px)', lineHeight: 0.99, [PORTRAIT]: { fontSize: `clamp(42px, min(14.5vw, ${tall(8.1)}), 92px)`, lineHeight: 0.95, color: 'color-mix(in srgb, #A6967F, #FDF3E1 calc(var(--lit, 1) * 100%))', textShadow: 'none' }, [SIDEWAYS]: { fontSize: 'clamp(34px, 11vh, 52px)' }, mb: { xs: 2, md: 3.2 }, textShadow: '0 2px 40px rgba(0,0,0,.45)' }}>
         {lines.map((l, i) => (
           <Box key={l} aria-hidden component="span" sx={{ display: 'block', overflow: 'hidden', pb: '.12em', mb: '-.12em', whiteSpace: 'nowrap' }}>
             <Box component="span" sx={{ display: 'inline-block', transformOrigin: '0 100%', animation: `rise 1.05s ${0.15 + i * 0.11}s cubic-bezier(.16,1,.3,1) both` }}>{l}</Box>

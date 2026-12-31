@@ -27,3 +27,63 @@ html:not(.lenis) { scroll-behavior: smooth; }
 /* Movement is off: by the device setting or by the switch on the page (see motion.jsx) */
 html.still { scroll-behavior: auto !important; }
 html.still *, html.still *::before, html.still *::after { animation: none !important; transition-duration: 0.001ms !important; }
+
+/* ---------- Phones: how words, marks and paper move ----------
+   One rhythm for the whole site: things arrive fast and settle softly, first the heading, then what belongs to it. */
+.mark { display: none; }
+.w > i { font-style: normal; }
+@media (max-width: 540px), (max-width: 899.95px) and (orientation: portrait) {
+  .w { display: inline-block; overflow: hidden; overflow: clip; vertical-align: top; padding: .08em .05em .2em; margin: -.08em -.05em -.2em; }
+  .w > i { display: inline-block; font-style: normal; transform-origin: 0 100%; transition: transform .8s cubic-bezier(.16, 1, .3, 1) calc(var(--i) * 65ms); }
+  .f { transition: opacity .5s ease-out calc(140ms + var(--i, 0) * 45ms), transform .7s cubic-bezier(.16, 1, .3, 1) calc(140ms + var(--i, 0) * 45ms); }
+  html:not(.still) [data-cue]:not([data-in]) .w > i { transform: translateY(118%) rotate(4deg); }
+  html:not(.still) [data-cue]:not([data-in]) .f { opacity: 0; transform: translateY(16px); }
+
+  /* highlighter */
+  .mark-highlight { background: linear-gradient(100deg, rgba(255, 190, 60, 0) 0, rgba(255, 190, 60, .62) 4%, rgba(255, 190, 60, .42) 96%, rgba(255, 190, 60, 0)) 0 74% / 100% 42% no-repeat; margin: 0 -.08em; padding: 0 .08em; border-radius: .3em .12em .34em .1em / .5em .3em .6em .2em; transition: background-size .55s cubic-bezier(.45, 0, .2, 1) .62s; }
+  html:not(.still) [data-cue]:not([data-in]) .mark-highlight { background-size: 0 42%; }
+  /* the microscope: turned past the right focus and back */
+  html:not(.still) [data-in] .service-research { animation: focus 1.15s cubic-bezier(.4, 0, .3, 1) both; }
+  html:not(.still) .service-research .w > i { transform: none !important; }
+  html:not(.still) [data-cue]:not([data-in]) .service-research { opacity: 0; }
+  /* red pencil */
+  .mark-fix { position: relative; color: #FF8A73; }
+  html:not(.still) .mark-fix::before { content: 'e'; position: absolute; left: 0; top: 0; line-height: normal; color: #FDF3E1; opacity: 0; }
+  html:not(.still) .mark-fix::after { content: ''; position: absolute; left: -.08em; right: -.08em; top: 60%; height: .055em; border-radius: 1em; background: #E4553F; transform: rotate(-24deg) scaleX(0); transform-origin: 0 50%; opacity: 0; }
+  html:not(.still) [data-in] .mark-fix { animation: fix-new 2.1s both; }
+  html:not(.still) [data-in] .mark-fix::before { animation: fix-old 2.1s both; }
+  html:not(.still) [data-in] .mark-fix::after { animation: fix-stroke 2.1s both; }
+  /* drawn marks under a heading */
+  .mark { display: block; margin: 2px 0 14px; overflow: visible; }
+  .mark path { stroke-dasharray: 1; transition: stroke-dashoffset .9s cubic-bezier(.5, 0, .2, 1) .55s; }
+  .mark circle { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.3, 1.9, .5, 1) calc(.3s + var(--i) * 45ms); }
+  .mark rect { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .6s cubic-bezier(.25, 1.45, .5, 1) calc(.3s + var(--i) * 80ms); }
+  html:not(.still) [data-cue]:not([data-in]) .mark path { stroke-dashoffset: 1; }
+  html:not(.still) [data-cue]:not([data-in]) .mark circle { transform: scale(0); }
+  html:not(.still) [data-cue]:not([data-in]) .mark rect { transform: scaleY(0); }
+  html.short .mark { display: none; }
+
+  /* the quote form is a sheet of paper that is laid down */
+  .sheet { position: relative; border-radius: 2px; box-shadow: 0 1px 0 #FFFBF0 inset, 0 -1px 0 rgba(120, 80, 30, .25) inset, 0 2px 3px rgba(0, 0, 0, .35), 0 34px 60px -22px #000 !important; transform-origin: 50% 0; transition: transform .95s cubic-bezier(.2, 1.12, .32, 1) .12s; }
+  .sheet::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8 .7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 .5 -.16'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  html:not(.still) [data-cue]:not([data-in]) .sheet { transform: perspective(900px) translateY(70px) rotateX(-14deg) rotate(-1.2deg); }
+  /* a date circled in red */
+  .ringed { position: relative !important; }
+  .ringed::after { content: ''; position: absolute; inset: -5px -6px -4px -5px; border: 2.4px solid #C9301F; border-radius: 48% 52% 55% 45% / 58% 46% 54% 42%; transform: rotate(-3deg); pointer-events: none; animation: ring .42s cubic-bezier(.3, 1.5, .5, 1) both; }
+
+  /* Morning: the sun reaches the words, left to right */
+  .sunlit { background: linear-gradient(102deg, #FFF3DA 0 40%, #FFD58A 47%, #7A5230 58% 100%) 100% 0 / 270% 100%; background-clip: text; -webkit-background-clip: text; color: transparent !important; }
+  .sunlit, [data-in] .sunlit { background-position: 0 0; }
+  html:not(.still) [data-cue]:not([data-in]) .sunlit { background-position: 100% 0; }
+  .sunlit { padding-bottom: .16em; margin-bottom: calc(12.8px - .16em) !important; transition: background-position 1.9s cubic-bezier(.3, .1, .3, 1) .15s; }
+
+  .roll { display: inline-block; animation: roll .38s cubic-bezier(.16, 1, .3, 1) both; }
+  .menu-line { animation: line-in .55s cubic-bezier(.16, 1, .3, 1) calc(120ms + var(--i) * 45ms) both; }
+}
+@keyframes focus { 0% { filter: blur(14px); opacity: 0; } 35% { filter: blur(0); opacity: 1; } 58% { filter: blur(3.5px); } 100% { filter: blur(0); opacity: 1; } }
+@keyframes fix-old { 0%, 58% { opacity: 1; } 66%, 100% { opacity: 0; } }
+@keyframes fix-new { 0%, 58% { color: transparent; } 72%, 100% { color: #FF8A73; } }
+@keyframes fix-stroke { 0%, 38% { opacity: 1; transform: rotate(-24deg) scaleX(0); } 50%, 58% { opacity: 1; transform: rotate(-24deg) scaleX(1); } 68%, 100% { opacity: 0; transform: rotate(-24deg) scaleX(1); } }
+@keyframes ring { from { transform: rotate(-16deg) scale(1.35); opacity: 0; } to { transform: rotate(-3deg); opacity: 1; } }
+@keyframes roll { from { transform: translateY(115%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes line-in { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }

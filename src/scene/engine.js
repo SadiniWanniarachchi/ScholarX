@@ -30,6 +30,17 @@ async function canFlip() {
   } catch { return false; }
 }
 
+// Phones: exposure per colour, how fast the light falls off from the lamp, and how strongly the rain's shadows show.
+// The close-ups were photographed one by one; this makes them one night under one lamp.
+const EVEN = [1, 1, 1, 0, 0];
+const GRADE = {
+  desk: [1.12, 1.06, 1, 0, 0.10], essay: [0.93, 0.85, 0.71, 0.85, 0.22], research: [1.18, 1.14, 1.1, 0, 0.16], dissertation: [0.95, 0.86, 0.71, 0.85, 0.22],
+  editing: [0.94, 0.85, 0.71, 0.85, 0.22], data: [1.2, 1.12, 0.97, 0.35, 0.22], presentation: [1.16, 1.1, 1.02, 0, 0.12], clock: [1.14, 1.08, 1, 0, 0.12],
+  shelfA: [1.12, 1.06, 0.98, 0, 0], shelfB: [1.12, 1.06, 0.98, 0, 0], globe: [1.12, 1.06, 0.98, 0, 0],
+};
+const HOME = [7.3, 80.7]; // Sri Lanka
+const STEADY = { research: 0.35, presentation: 0.35, clock: 0.3 };
+
 export async function start(canvas, { phone, onReady, onLost }) {
   const KEYS = phone ? TALL : WIDE;
   const LAST = KEYS.length - 1;
@@ -38,6 +49,8 @@ export async function start(canvas, { phone, onReady, onLost }) {
   const GLOBE = at('globe');
   const DAWN = at('dawn');
   const SHELVES = at('shelfA');
+  const DESK = at('desk');
+  const outside = { night: null, dawn: null };
   // How wide and high each photo sees
   const lensOf = (k) => (phone ? [(18 / k.l) * RATIO, 18 / k.l] : [18 / k.l, (18 / k.l) * RATIO]);
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
@@ -144,6 +157,7 @@ export async function start(canvas, { phone, onReady, onLost }) {
     glslVersion: GLSL3, vertexShader: S.joinVertex, fragmentShader: S.joinFragment, transparent: phone, depthTest: true, depthWrite: true, depthFunc: 1 /* always */,
     uniforms: Object.fromEntries(Object.entries({
       a: views[0].target.texture, b: views[1].target.texture, za: views[0].target.depthTexture, zb: views[1].target.depthTexture,
+      soft: 0, wet: 0, fall: 0, sky: 0, bare: 0, pane: 0, city: null, expo: new Vector3(1, 1, 1), sunAt: new Vector3(0.36, 1, 0.215),
       t: 0, solo: 0, line: 1, open: 0, edge: 0, time: 0, lamp: 0, torchOn: 0, rain: 1, sun: 0, dim: 0, side: -1, tall: 0, live: 1, aspect: 1.7, lampSize: 0,
       torch: new Vector2(0.6, 0.4), nf: new Vector2(0.05, 120), lampAt: new Vector2(), eye: new Vector3(), ax: new Vector3(), ay: new Vector3(), az: new Vector3(),
     }).map(([k, value]) => [k, { value }])),
@@ -198,6 +212,9 @@ export async function start(canvas, { phone, onReady, onLost }) {
   shade.forEach((m) => m.position.set(0.0017, 0, -0.0021));
   hands.add(...shade, hour, minute);
   hands.children.forEach((m, i) => { m.renderOrder = i; });
+  // Phones: a second hand that ticks in real time. Each tick overshoots a little and settles, as a real one does.
+  const second = phone ? hand(0.037, 0.0008, 0x5a1a10, 0.95) : null;
+  if (second) { hands.add(second); second.renderOrder = 6; }
   hands.position.copy(CLOCK); hands.rotation.z = -0.1;
   world.add(hands);
 
@@ -211,10 +228,10 @@ export async function start(canvas, { phone, onReady, onLost }) {
       seed.set([rnd(), rnd(), rnd(), rnd()], i * 4);
     }
     const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('seed', new BufferAttribute(seed, 4));
-    const m = new Points(g, new ShaderMaterial({ vertexShader: S.moteVertex, fragmentShader: S.moteFragment, transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { time: { value: 0 }, px: { value: 1000 }, sun: { value: 0 }, on: { value: 1 } } }));
+    const m = new Points(g, new ShaderMaterial({ vertexShader: S.moteVertex, fragmentShader: S.moteFragment, transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { time: { value: 0 }, px: { value: 1000 }, kick: { value: 0 }, sun: { value: 0 }, on: { value: 1 } } }));
     m.frustumCulled = false; world.add(m); return m;
   })();
-  const steam = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: S.steamVertex, fragmentShader: S.steamFragment, transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { time: { value: 0 }, on: { value: 1 }, right: { value: new Vector3(1, 0, 0) } } }));
+  const steam = new Mesh(new PlaneGeometry(1, 1), new ShaderMaterial({ vertexShader: S.steamVertex, fragmentShader: S.steamFragment, transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { time: { value: 0 }, kick: { value: 0 }, on: { value: 1 }, right: { value: new Vector3(1, 0, 0) } } }));
   steam.frustumCulled = false; world.add(steam);
 
   /* ---------- page and pointer ---------- */
@@ -248,7 +265,7 @@ export async function start(canvas, { phone, onReady, onLost }) {
 
   /* ---------- the loop ---------- */
   let frame = 0; let last = 0; let clockNow = 0; let s = null; let stuck = 0; let lastGoal = 0; let shown = false; let slow = 0; let fast = 0; let idle = 0;
-  const lamp = { v: 0 };
+  const lamp = { v: 0 }; let lit0 = -1;
   const pose = { p: new Vector3(), q: new Vector3(), f: new Vector3(), l: 30 };
   const read = (x) => {
     const i = clamp(Math.floor(x), 0, LAST - 1); const t = x - i;
@@ -259,6 +276,9 @@ export async function start(canvas, { phone, onReady, onLost }) {
   };
   const basis = new Matrix3(); const right = new Vector3(); const up = new Vector3(); const forward = new Vector3(); const lampAt = V([0.61, 0.76, 1.11]); const tmp = new Vector3();
 
+  // Phones only. `kick` is the weight of the thumb: it follows how fast the page is moving and swings back, and the camera, dust and steam lean with it.
+  const kick = { v: 0, x: 0, y: null }; const focus = { key: -1, v: 1 };
+  const grade = Object.fromEntries(Object.entries(GRADE).map(([name, g]) => [at(name), g]));
   let touched = 0; let resting = false; // phones: when nobody is scrolling, half the frames are enough and spare the battery
   function draw(now) {
     frame = 0;
@@ -301,6 +321,12 @@ export async function start(canvas, { phone, onReady, onLost }) {
     const w = canvas.width; const h = canvas.height;
     const spot = locatePhone(route, window.scrollY, H);
     const ready = (x) => { const i = clamp(Math.floor(x), 0, LAST - 1); return x === i ? hold(i, true) : hold(i, true) && hold(i + 1, true); };
+    const speed = kick.y === null || dt <= 0 ? 0 : clamp((window.scrollY - kick.y) / H / Math.max(dt, 0.008), -3, 3); kick.y = window.scrollY;
+    for (let n = 0, q = dt / 3; n < 3; n++) { kick.v += ((speed / 3 - kick.x) * 130 - kick.v * 17) * q; kick.x += kick.v * q; }
+    // The newest page comes into focus and into the right exposure a moment after it arrives
+    const newest = spot.b ? spot.b.s : spot.a.s; const come = spot.b ? spot.t : 1;
+    if (spot.done || spot.b) { const key = Math.round(newest); if (key !== focus.key) { focus.v = focus.key < 0 ? 1 : Math.min(come, 0.9); focus.key = key; } }
+    focus.v += (come - focus.v) * (1 - Math.exp(-dt * 5.5)); const blur = clamp(1 - focus.v, 0, 1);
     const okA = ready(spot.a.s); const okB = spot.b && ready(spot.b.s);
     stuck = okA || okB ? 0 : stuck + real;
     canvas.parentElement?.style.setProperty('--veil', stuck > 0.25 ? 1 : 0);
@@ -308,8 +334,8 @@ export async function start(canvas, { phone, onReady, onLost }) {
     renderer.setRenderTarget(null); renderer.setClearColor(0x0c0806, 1); renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); renderer.clear();
     const seam = spot.b ? Math.round((spot.seam / H) * h) : 0;
     const edge = 0.10; // how softly the new page begins, as a share of the screen
-    if (okA) paint({ ...spot.a, dim: Math.max(spot.a.dim, (spot.t || 0) * 0.55) }, { now, dt, time, shift: spot.b ? Math.round((h - seam) * 0.3) : 0, clip: spot.b ? h - seam - Math.round(edge * h) : 0, edge: 0 });
-    if (okB) paint(spot.b, { now, dt, time, shift: -seam, clip: 0, top: h - seam, edge });
+    if (okA) paint({ ...spot.a, dim: Math.max(spot.a.dim, (spot.t || 0) * 0.62), soft: spot.b ? spot.t * 0.012 : spot.done ? blur * blur * 0.022 : 0, light: spot.b ? 1 : 1 + blur * 0.35 }, { now, dt, time, shift: spot.b ? Math.round((h - seam) * 0.3) : 0, clip: spot.b ? h - seam - Math.round(edge * h) : 0, edge: 0 });
+    if (okB) paint({ ...spot.b, soft: blur * blur * 0.022, light: 1 + blur * 0.35 }, { now, dt, time, shift: -seam, clip: 0, top: h - seam, edge });
     renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
     s = spot.t > 0.5 ? spot.b.s : spot.a.s;
     finish(spot.time ?? spot.a.time, s, spot.b ? spot.b.s : s);
@@ -335,8 +361,9 @@ export async function start(canvas, { phone, onReady, onLost }) {
     const live = state.still ? 0 : 1;
     // Phones: no sideways movement at all. The camera eases forward and sinks a little as the page is scrolled through.
     const dx = phone ? 0 : (pointer.x + Math.sin(time * 0.31) * 0.35) * lean * live;
-    const dy = phone ? (0.5 - place.u) * 0.09 * reach * live : (pointer.y * 0.6 + Math.sin(time * 0.23 + 1) * 0.25) * lean * live;
-    const dz = phone ? ((place.u - 0.5) * 0.13 + Math.sin(time * 0.4) * 0.004) * reach * live : 0;
+    const still = STEADY[KEYS[Math.round(s)]?.name] || 1; // close-ups with thin edges in front of a far window show them if the camera strays
+    const dy = phone ? ((place.rest ?? 0.5) - place.u) * 0.09 * still * reach * live : (pointer.y * 0.6 + Math.sin(time * 0.23 + 1) * 0.25) * lean * live;
+    const dz = phone ? ((place.u - (place.rest ?? 0.5)) * 0.13 * still + Math.sin(time * 0.4) * 0.004) * reach * live : 0;
     const lookAt = tmp.copy(pose.p).addScaledVector(forward, reach);
     camera.position.copy(pose.p).addScaledVector(right, dx).addScaledVector(up, dy).addScaledVector(forward, dz);
     camera.lookAt(lookAt);
@@ -349,6 +376,7 @@ export async function start(canvas, { phone, onReady, onLost }) {
     if (phone) {
       hy = th; hx = hy * aspect;
       if (hx > th * RATIO) { hx = th * RATIO; hy = hx / aspect; sy = (th / hy - 1) * 0.6; } // tablets: favour the upper part, where the subject is
+      sy += kick.x * 0.016 * live; // the head nods a little with a fast flick
     } else if (aspect > 16 / 9) { hx = th; hy = th / aspect; } else { hy = th * RATIO; hx = hy * aspect; const f = tmp.copy(pose.f).applyMatrix4(camera.matrixWorldInverse); const room = th / hx - 1; sx = clamp((f.x / -f.z / hx) * 0.55, -room, room); }
     const n = 0.05; const far = 120;
     camera.projectionMatrix.set(1 / hx, 0, sx, 0, 0, 1 / hy, sy, 0, 0, 0, -(far + n) / (far - n), (-2 * far * n) / (far - n), 0, 0, -1, 0);
@@ -363,21 +391,27 @@ export async function start(canvas, { phone, onReady, onLost }) {
       const { spin } = state;
       if (!spin.active) {
         if (state.place) {
+          globe.met = true; globe.home = 0;
           // turn until the place faces the camera
           const lon = (state.place[1] * Math.PI) / 180;
           const want = 2.85 - lon; const diff = Math.atan2(Math.sin(want - globe.angle), Math.cos(want - globe.angle));
           globe.angle += diff * (state.still ? 1 : 1 - Math.exp(-dt * 3.2));
           globe.tilt += ((state.place[0] * Math.PI) / 180 * 0.8 - globe.tilt) * (state.still ? 1 : 1 - Math.exp(-dt * 3.2));
           spin.x = 0; spin.v = 0;
-        } else { spin.v *= Math.exp(-dt * 1.6); globe.angle += (spin.v + 0.10 * live) * dt; globe.tilt *= Math.exp(-dt * 2); }
-      } else { globe.angle += spin.x; spin.v = clamp(spin.x / dt, -5, 5); spin.x = 0; }
+        } else if (phone && !globe.met && nearGlobe > 0.9) { // the first time it comes into view it is still turning, and slows down until Sri Lanka faces us
+          const want = 2.85 - 1.4085; if (globe.goal === null) { globe.angle = want - 5.4; globe.goal = want; globe.wait = 0; }
+          globe.angle += (globe.goal - globe.angle) * (live ? 1 - Math.exp(-dt * 1.75) : 1); globe.wait += dt; globe.home = globe.goal - globe.angle < 0.35 ? 1 : 0;
+          if (globe.wait > 7) globe.met = true;
+        } else { globe.home = 0; spin.v *= Math.exp(-dt * 1.6); globe.angle += (spin.v + 0.10 * live) * dt; globe.tilt *= Math.exp(-dt * 2); }
+      } else { globe.met = true; globe.home = 0; globe.angle += spin.x; spin.v = clamp(spin.x / dt, -5, 5); spin.x = 0; }
       const U = globeMaterial.uniforms; const k = KEYS[GLOBE];
       setTurn(globe.angle, globe.tilt);
       const src = i === GLOBE ? A : B;
       U.photo.value = src.photo; U.basis.value = k.basis; U.eye.value.set(...k.p); U.lens.value.set(...lensOf(k)); U.time.value = time;
       U.amount.value = clamp((nearGlobe - 0.35) * 3, 0, 1);
-      globe.pin += ((state.place ? 1 : 0) - globe.pin) * (1 - Math.exp(-dt * 6));
-      if (state.place) { const [la, lo] = state.place.map((d) => (d * Math.PI) / 180); U.pin.value.set(Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la), globe.pin); } else U.pin.value.w = globe.pin;
+      const where = state.place || (globe.home ? HOME : null);
+      globe.pin += ((where ? 1 : 0) - globe.pin) * (1 - Math.exp(-dt * 6));
+      if (where) { const [la, lo] = where.map((d) => (d * Math.PI) / 180); U.pin.value.set(Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la), globe.pin); } else U.pin.value.w = globe.pin;
       renderer.setRenderTarget(globe.target); renderer.render(globeScene, flat);
       globePhoto = globe.target.texture;
     }
@@ -401,10 +435,19 @@ export async function start(canvas, { phone, onReady, onLost }) {
     J.torchOn.value = dusk ? 1 : 0;
     J.t.value = J.torchOn.value ? 0 : t; J.solo.value = phone && !(t > 0) ? 1 : 0;
     J.lamp.value = dusk ? Math.max(flick, back, 0) : 1;
+    if (phone && dusk) { const v = Math.round(J.lamp.value * 50) / 50; if (v !== lit0) { lit0 = v; document.documentElement.style.setProperty('--lit', v); } } // the headline stands in the same light
+    else if (phone && lit0 !== 1) { lit0 = 1; document.documentElement.style.setProperty('--lit', 1); }
     if (phone && !(pointer.seen && live)) J.torch.value.set(0.5 + Math.sin(time * 0.7) * 0.2, 0.66 + Math.sin(time * 0.43) * 0.05); // until a finger takes it, the torch wanders over the desk
     else J.torch.value.set(pointer.seen && live ? pointer.x * 0.5 + 0.5 : 0.62 + Math.sin(time * 0.5) * 0.05, pointer.seen && live ? pointer.y * 0.5 + 0.5 : 0.42);
     const sun = clamp((s - (DAWN - 1)) / 1, 0, 1);
-    J.sun.value = phone ? sun * 1.7 : sun; // the tall view looks down, away from the sun, so its rays need help
+    if (phone) { // one look for the whole night, see GRADE
+      const n = Math.round(s); const g = grade[n] || EVEN; const rise = place.rise ?? (s >= DAWN + 1 ? 1 : 0); const r = rise * rise * (3 - 2 * rise);
+      const early = s >= DAWN - 0.01 ? 0.62 + 0.38 * r : 1; const e = (place.light || 1) * early; // it is still dim when the sun has not come up
+      J.expo.value.set(g[0] * e, g[1] * e, g[2] * e * (1 + (1 - early) * 0.35)); J.fall.value = g[3]; J.wet.value = g[4] * live * J.rain.value; J.soft.value = place.soft || 0; J.sky.value = place.sky ?? (s >= DAWN + 1 ? 1 : 0); J.bare.value = place.bare || 0;
+      if (s >= DAWN - 0.01) J.sunAt.value.set(0.05 + 0.05 * r, 1, -0.035 + 0.20 * r); else J.sunAt.value.set(0.36, 1, 0.215);
+    }
+    if (phone) { const p = s >= DAWN - 0.01 ? outside.dawn : s <= DESK + 0.01 ? outside.night : null; J.pane.value = p ? 1 : 0; if (p) J.city.value = p; }
+    J.sun.value = phone ? sun * (s >= DAWN - 0.01 ? 0.40 + 0.45 * (place.rise ?? (s >= DAWN + 1 ? 1 : 0)) : 1) : sun; // the tall view looks down, away from the sun, so its rays need help
      J.rain.value = 1 - clamp((s - (DAWN - 1.7)) / 1.2, 0, 1);
     J.time.value = time; J.live.value = live; J.aspect.value = aspect; J.tall.value = phone ? 1 : 0; J.dim.value = place.dim; J.side.value = place.side || 0; J.line.value = phone ? 1 - place.line : 1; J.open.value = place.open || 0; J.edge.value = edge;
     J.eye.value.copy(camera.position);
@@ -426,15 +469,16 @@ export async function start(canvas, { phone, onReady, onLost }) {
     const m = ((place.time % 1440) + 1440) % 1440;
     const a = (m / 60) * Math.PI * 2; const b = (m / 720) * Math.PI * 2;
     minute.rotation.y = a; shade[0].rotation.y = a; hour.rotation.y = b; shade[1].rotation.y = b;
+    if (second) { const q = now / 1000; const f = q % 1; second.rotation.y = ((Math.floor(q) % 60) + (live ? 1 - Math.exp(-f * 26) * Math.cos(f * 60) : 0)) / 60 * Math.PI * 2; }
     const facing = tmp.copy(CLOCK).applyMatrix4(camera.matrixWorldInverse);
     hands.visible = facing.z < -0.1 && camera.position.y < 0.94 && (s < SHELVES - 0.5 || s > GLOBE + 0.5);
     // the shade behind the words covers these too
     const cover = (v) => { if (phone) return 1 - clamp((place.dim - 0.2) * 1.4, 0, 1); const q = tmp.copy(v).project(camera).x * 0.5 + 0.5; const w = place.side < 0 ? clamp((0.78 - q) / 0.5, 0, 1) : place.side > 0 ? clamp((q - 0.22) / 0.5, 0, 1) : 0; return 1 - w * 0.9 * Math.abs(place.side); };
     const lightHere = dusk ? Math.max(0.1, lamp.v, back) : 1;
     const onClock = cover(CLOCK);
-    hands.children.forEach((h) => { h.material.opacity = (h === hour || h === minute ? 1 : 0.34) * lightHere * (1 - place.dim) * onClock; });
+    hands.children.forEach((h) => { h.material.opacity = (h === hour || h === minute || h === second ? 1 : 0.34) * lightHere * (1 - place.dim) * onClock; });
     motes.visible = live === 1; steam.visible = live === 1 && s < SHELVES && ld > 0.1;
-    motes.material.uniforms.time.value = time; motes.material.uniforms.sun.value = sun; motes.material.uniforms.on.value = lightHere * (1 - place.dim * 0.7);
+    motes.material.uniforms.time.value = time; motes.material.uniforms.sun.value = sun; motes.material.uniforms.kick.value = kick.x; steam.material.uniforms.kick.value = kick.x; motes.material.uniforms.on.value = lightHere * (1 - place.dim * 0.7);
     steam.material.uniforms.time.value = time; steam.material.uniforms.right.value.copy(right); steam.material.uniforms.on.value = lightHere * (1 - place.dim) * cover(CUP);
     renderer.render(world, camera);
 
@@ -506,7 +550,7 @@ export async function start(canvas, { phone, onReady, onLost }) {
     document.removeEventListener('visibilitychange', visible); canvas.removeEventListener('webglcontextlost', lost);
     watch.disconnect();
     gpu.forEach((v) => { v.photo.dispose(); v.depth.dispose(); });
-    files.forEach(free);
+    files.forEach(free); Object.values(outside).forEach((t) => t?.dispose());
     views.forEach((v) => v.target.dispose()); globe.target?.dispose();
     renderer.dispose();
     renderer.forceContextLoss(); // hand the memory back at once
@@ -515,11 +559,13 @@ export async function start(canvas, { phone, onReady, onLost }) {
   applySize();
   route = survey();
   const first = clamp(Math.floor(phone ? locatePhone(route, window.scrollY, H).a.s : locate(route, window.scrollY).s), 0, LAST - 1);
-  await Promise.all([load(first), load(first + 1)]);
+  const seeOutside = async (name) => { const t = texture(await grab(`/scene/p_out_${name}.webp`), LinearFilter); if (dead) t.dispose(); else { outside[name] = t; wake(); } };
+  await Promise.all([load(first), load(first + 1), phone && first <= DESK ? seeOutside('night') : null]);
   if (!canvas.isConnected) stop();
   if (dead) return stop;
   last = performance.now();
   wake();
   window.setTimeout(() => { quiet = true; wake(); }, 1500);
+  if (phone) ['night', 'dawn'].forEach((n) => { if (!outside[n]) seeOutside(n).catch(() => {}); });
   return stop;
 }

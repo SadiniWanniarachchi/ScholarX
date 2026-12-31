@@ -62,9 +62,11 @@ export function measurePhone(H) {
     const r = el.getBoundingClientRect();
     const page = el.querySelector('[data-page]') || el;
     const p = page.getBoundingClientRect();
+    const before = el.previousElementSibling; // an empty stretch of page in front, in which the camera walks alone (the sunrise)
+    const lead = before && 'lead' in before.dataset ? before.offsetHeight : 0;
     const words = (el.querySelector('h1, h2, h3') || el).getBoundingClientRect();
     const { shot, until, dim, time, timeEnd, link } = el.dataset;
-    return { top: r.top + window.scrollY, h: r.height, page: p.height, words: (words.top - p.top) / H, key: key(shot), end: until ? key(until) : key(shot), dim: +(dim || 0), time: +time, timeEnd: +(timeEnd || time), travel: link === 'travel' };
+    return { top: r.top + window.scrollY, h: r.height, page: p.height, words: (words.top - p.top) / H, key: key(shot), end: until ? key(until) : key(shot), dim: +(dim || 0), time: +time, timeEnd: +(timeEnd || time), travel: link === 'travel', lead, name: shot };
   });
 }
 
@@ -73,19 +75,24 @@ const clamp = (v) => Math.min(1, Math.max(0, v));
 function page(a, y, H) {
   const inside = clamp((y - a.top) / Math.max(1, a.h - H * 0.9));
   const stuck = Math.max(a.top - y, Math.min(0, a.top + a.h - a.page - y));
-  return { s: mix(a.key, a.end, inside), u: clamp((y + H - a.top) / (a.h + H)), line: Math.min(1, Math.max(0.02, stuck / H + a.words)), dim: a.dim, time: mix(a.time, a.timeEnd, inside) };
+  return { s: mix(a.key, a.end, inside), u: clamp((y + H - a.top) / (a.h + H)), rest: H / (a.h + H), line: Math.min(1, Math.max(0.02, stuck / H + a.words)), dim: a.dim, time: mix(a.time, a.timeEnd, inside) };
 }
 
 export function locatePhone(list, y, H) {
-  let i = lastIndex(list, (a) => a.top - y < H - 0.5);
+  let i = lastIndex(list, (a) => a.top - (a.lead || 0) - y < H - 0.5);
   if (i < 0) i = 0;
   const b = list[i];
   const a = list[i - 1];
   const seam = b.top - y; // where the newest page begins on screen
-  if (!a || seam <= 0) return { a: page(b, y, H), near: b };
-  const t = 1 - seam / H;
+  if (!a || seam <= 0) return { a: page(b, y, H), near: b, done: true };
+  const t = 1 - seam / (H + (b.lead || 0));
   const A = page(a, y, H);
   const B = page(b, y, H);
+  if (b.travel && b.lead) { // sunrise: nothing on screen but the room, for as long as the thumb takes
+    const e = t * t * (3 - 2 * t);
+    const words = Math.min(1, seam / H + b.words);
+    return { a: { s: mix(A.s, b.key, e), u: mix(A.u, B.u, e), line: words, dim: A.dim * Math.max(0, 1 - t * 3), open: 1 - Math.min(1, Math.max(0, (t - 0.8) / 0.2)), rise: t, sky: Math.min(1, t * 4), bare: Math.min(1, t * 4) * Math.min(1, (1 - t) * 5), time: mix(a.timeEnd, b.time, e) }, near: t < 0.5 ? a : b };
+  }
   if (b.travel) {
     const e = t * t * (3 - 2 * t);
     return { a: { s: mix(A.s, b.key, e), u: mix(A.u, B.u, e), line: Math.min(A.line, 1) * (1 - e) + Math.min(1, seam / H + b.words) * e, dim: Math.max(mix(A.dim, B.dim, e), 0.46 * Math.sin(Math.PI * t)), open: Math.sin(Math.PI * t), time: mix(a.timeEnd, b.time, e) }, near: t < 0.5 ? a : b };

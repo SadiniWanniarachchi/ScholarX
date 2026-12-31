@@ -9,6 +9,8 @@ import { alpha, display, palette, whatsappGreen } from '../theme';
 import { timeLabel, useScene } from '../scene/store';
 import MotionSwitch from './MotionSwitch';
 
+// When each part of the night happens, shown beside the links in the phone menu
+const hours = { '#services': '11:53 pm', '#process': '3:45 am', '#why': '4:35 am', '#global': '5:05 am', '#faq': '5:40 am', '#contact': '6:24 am' };
 export const links = [['Services', '#services'], ['Process', '#process'], ['Why us', '#why'], ['Worldwide', '#global'], ['FAQ', '#faq'], ['Contact', '#contact']];
 
 export function Logo({ size = 27 }) {
@@ -81,15 +83,16 @@ export default function Navbar() {
         </Box>
       </Box>
 
-      <Drawer anchor="right" open={open} onClose={() => setOpen(false)} slotProps={{ paper: { 'aria-label': 'Menu', sx: { width: '100%', maxWidth: 440, background: '#120B07', p: 2.5, display: 'flex' } } }}>
+      <Drawer anchor="right" open={open} onClose={() => setOpen(false)} slotProps={{ paper: { 'aria-label': 'Menu', sx: { width: '100%', maxWidth: 440, background: '#120B07', [PORTRAIT]: { background: 'linear-gradient(rgba(12,8,6,.58), rgba(12,8,6,.86) 58%, rgba(12,8,6,.96))', backdropFilter: 'blur(7px)', WebkitBackdropFilter: 'blur(7px)' }, p: 2.5, display: 'flex' } } }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Logo />
           <IconButton onClick={() => setOpen(false)} aria-label="Close menu" sx={{ width: 46, height: 46, color: palette.text }}><CloseRoundedIcon /></IconButton>
         </Box>
         <List component="nav" aria-label="Main" sx={{ py: 0 }}>
-          {links.map(([label, href]) => (
-            <ListItemButton key={href} component="a" href={href} onClick={() => setOpen(false)} sx={{ px: 0.5, py: 'min(12px, 1.35svh)', borderBottom: `1px solid ${palette.border}` }}>
+          {links.map(([label, href], i) => (
+            <ListItemButton key={href} className="menu-line" style={{ '--i': i }} component="a" href={href} onClick={() => setOpen(false)} sx={{ px: 0.5, py: 'min(12px, 1.35svh)', borderBottom: `1px solid ${palette.border}` }}>
               <Typography component="span" sx={{ fontFamily: display, fontSize: 34, lineHeight: 1.25, color: active === href ? palette.lamp : palette.text }}>{label}</Typography>
+              <Typography component="span" aria-hidden sx={{ display: 'none', [PORTRAIT]: { display: 'block', ml: 'auto', fontFamily: display, fontSize: 17, color: palette.muted } }}>{hours[href]}</Typography>
             </ListItemButton>
           ))}
         </List>

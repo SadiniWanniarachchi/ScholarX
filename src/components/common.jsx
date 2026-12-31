@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { PhonePicture } from '../scene/Scene';
 import { PHONE } from '../scene/route';
 import { palette } from '../theme';
+import { Words } from './Words';
 
 // Three layouts: `md` and up is the wide page, PORTRAIT is a phone held upright (picture above, words below),
 // SIDEWAYS is a phone on its side (words on the left, like the wide page but smaller).
@@ -26,7 +27,7 @@ export function Shot({ shot, until, time, timeEnd, dim, side, pin = 0, link, chi
   const { [PORTRAIT]: phonePage, ...column } = inner || {}; // on phones the spacing belongs to the page, not to the column inside it
   return (
     <Box
-      component="section"
+      component="section" data-cue=""
       {...{ 'data-shot': shot, 'data-until': until, 'data-time': time, 'data-time-end': timeEnd, 'data-dim': dim, 'data-side': side, 'data-link': link }}
       sx={{
         position: 'relative', minHeight: '100svh', display: 'flex', alignItems: 'center', py: { xs: 5, md: 12 }, ...sx,
@@ -65,8 +66,8 @@ export function useSwipeRow() {
 export function Title({ children, sub, sx }) {
   return (
     <Box sx={{ mb: { xs: 3, md: 'min(40px, 4.4vh)' }, ...sx }}>
-      <Typography variant="h2" sx={bigTitle}>{children}</Typography>
-      {sub && <Typography sx={{ ...lede, mt: { xs: 1.6, md: 2.5 } }}>{sub}</Typography>}
+      <Typography variant="h2" sx={bigTitle}><Words>{children}</Words></Typography>
+      {sub && <Typography className="f" sx={{ ...lede, mt: { xs: 1.6, md: 2.5 } }}>{sub}</Typography>}
     </Box>
   );
 }

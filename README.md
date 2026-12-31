@@ -60,6 +60,9 @@ Phones held upright get their own version, not a crop of the wide one:
 - 👍 **Everything moves with the thumb.** Each section slides up over the last one while the camera eases straight ahead. The picture never moves sideways, and hiding the address bar does not move it either.
 - 🟡 **Action bar** at the bottom: a quote button that asks for the service or country on screen, and WhatsApp.
 - 📝 **Short form**: four fields first, one-tap deadlines, the phone's own pickers, the rest on request.
+- 🎥 **One lens, one lamp.** Each picture comes into focus as it arrives, all close-ups share one exposure (`GRADE` in `engine.js`), the camera, dust and steam lean with the speed of the thumb, and the rain throws moving shadows on the desk.
+- ✍️ **A mark per service** (`Words.jsx`): a highlighter, a microscope finding focus, a chapter line, a red-pencil correction, a fitted line, growing bars. Words rise when their page arrives; the rules are in `index.css`.
+- 🌅 **Sunrise by thumb.** After the form there is an empty stretch of page (`data-lead` in `Footer.jsx`) in which the sun climbs as fast as you scroll. The view outside is its own picture (`p_out_*.webp`, made by `pplate.py`), so nothing smears round the window bars.
 - 🔋 **Light on the phone**: pictures are unpacked only near where you are, half the frames when nobody is scrolling, and the 3D starts again by itself if the phone took the graphics away while WhatsApp was open.
 
 The rules for this are in `locatePhone` in `src/scene/route.js`; the tall pictures are listed in `src/scene/keys-phone.json`.

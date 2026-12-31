@@ -46,6 +46,7 @@ export default createTheme({
       styleOverrides: {
         root: {
           borderRadius: 3, padding: '13px 24px', fontSize: 16, lineHeight: 1.3,
+          [`@media ${PHONE}`]: { transition: 'transform .34s cubic-bezier(.3,1.7,.5,1), background-color .2s, box-shadow .3s, filter .2s', '& .MuiTouchRipple-root': { display: 'none' }, '&:active': { transform: 'scale(.965) translateY(1px)', filter: 'brightness(1.08)', transitionDuration: '.08s' } },
           variants: [
             {
               props: { variant: 'contained', color: 'primary' },

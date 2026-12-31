@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Box, Button, Fab, Link, Typography, Zoom } from '@mui/material';
 import KeyboardArrowUpRoundedIcon from '@mui/icons-material/KeyboardArrowUpRounded';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
-import { PORTRAIT, SIDEWAYS, Shot, bigTitle, lede, wide } from './common';
+import { PORTRAIT, SIDEWAYS, Shot, bigTitle, lede, tall, wide } from './common';
 import { links } from './Navbar';
 import MotionSwitch from './MotionSwitch';
 import { display, palette } from '../theme';
@@ -37,13 +37,16 @@ const line = { color: palette.text, textDecoration: 'none', fontSize: 17, py: { 
 const social = [['Facebook', CONTACT.socials.facebook], ['Instagram', CONTACT.socials.instagram], ['LinkedIn', CONTACT.socials.linkedin]].filter(([, href]) => href);
 
 export default function Footer() {
+  const status = useScene('status');
   const asked = useScene('asked'); // someone who has just sent a request does not need to be asked again
   return (
     <Box component="footer">
+      {/* Phones: an empty stretch of page. The night ends here: the sun climbs as fast as the thumb moves. */}
+      {status !== 'off' && <Box data-lead="" aria-hidden sx={{ display: 'none', [PORTRAIT]: { display: 'block', height: tall(130) } }} />}
       <Shot shot="morning" time={1841} link="travel" sx={{ minHeight: '118svh' }} inner={{ [PORTRAIT]: { pb: '34px' } }}>
         <Box sx={{ maxWidth: 760 }}>
-          <Typography variant="h2" sx={{ ...bigTitle, fontSize: 'clamp(46px, 7.4vw, 124px)', mb: 2.5, [PORTRAIT]: { fontSize: 'clamp(42px, 12.6vw, 80px)', mb: 1.6 }, [SIDEWAYS]: { fontSize: 40 } }}>Morning. You’re ready.</Typography>
-          <Typography sx={{ ...lede, color: palette.text, mb: { xs: 2.6, md: 4 } }}>Careful research, honest communication and work you can learn from. Tell us the topic and the date.</Typography>
+          <Typography variant="h2" sx={{ ...bigTitle, fontSize: 'clamp(46px, 7.4vw, 124px)', mb: 2.5, [PORTRAIT]: { fontSize: 'clamp(42px, 12.6vw, 80px)', mb: 1.6 }, [SIDEWAYS]: { fontSize: 40 } }} className="sunlit">Morning. You’re ready.</Typography>
+          <Typography className="f" sx={{ ...lede, color: palette.text, mb: { xs: 2.6, md: 4 } }}>Careful research, honest communication and work you can learn from. Tell us the topic and the date.</Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.4 }}>
             <Button variant="contained" size="large" href="#contact" sx={{ px: 3.4, py: 1.9, fontSize: 17.5, [PORTRAIT]: { flex: '1 1 100%', display: asked ? 'none' : 'inline-flex' } }}>Get a free quote</Button>
             <Button variant="outlined" size="large" href={waLink(WA_GREETING)} target="_blank" rel="noopener" startIcon={<WhatsAppIcon />} sx={{ px: 3, py: 1.9, fontSize: 17.5, [PORTRAIT]: { flex: '1 1 100%' } }}>Chat on WhatsApp</Button>

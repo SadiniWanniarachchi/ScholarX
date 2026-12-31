@@ -12,6 +12,9 @@ def proj(k,w,h):  # the lens is measured on the long side, which is the height
     return f
 def light(im,k):
     A=np.asarray(im).astype(np.float32)/255;h,w=A.shape[:2]
+    if k['id']=='p_data':  # the window's reflection on the varnish outshines the chart: hold it back and warm it
+        y0,y1=int(h*.478),int(h*.575);R=A[y0:y1];L=R.max(2,keepdims=True);base=cv2.GaussianBlur(R,(0,0),w*.05);wood=np.minimum(R,np.median(R,axis=(0,1))*1.0);m=np.clip((L-.34)/.22,0,1);m=cv2.GaussianBlur(m,(0,0),w*.006)[...,None]
+        A=A.copy();A[y0:y1]=R*(1-m)+(wood+np.array((.30,.17,.07))*np.clip(L-.3,0,1))*m
     # bloom: bright things glow a little into the dark around them
     L=A.max(2,keepdims=True);B=A*np.clip((L-.72)/.28,0,1);s=cv2.resize(B,(w//4,h//4),interpolation=cv2.INTER_AREA);g=cv2.GaussianBlur(s,(0,0),w/4*.012)*.30+cv2.GaussianBlur(s,(0,0),w/4*.045)*.34;g=cv2.resize(g,(w,h),interpolation=cv2.INTER_LINEAR);A=1-(1-A)*(1-np.clip(g*(1,.86,.68),0,.9))
     if k['mode']=='dawn':
@@ -47,3 +50,5 @@ if os.path.exists('out/k/p_clock.png'):  # with hands, for when movement is off
         ov=Image.new('L',(972*S,1728*S));d=ImageDraw.Draw(ov);d.polygon(hand(.041,.0024,2*np.pi*47/60,o),255);d.polygon(hand(.0275,.0032,2*np.pi*(3+47/60)/12,o),255);m=np.asarray(ov.resize((972,1728),Image.LANCZOS)).astype(np.float32)[...,None]/255*al;A=A*(1-m)+np.array((18,12,8))*m
     Image.fromarray(A.astype(np.uint8)).save(O+'p_clock_still.webp',quality=82,method=6)
 Image.open('tx/map.png').convert('RGB').resize((2048,1024),Image.LANCZOS).save(O+'p_map.webp',quality=78,method=6)
+for n,mode in(('night','night'),('dawn','dawn')):  # the view outside, without the window
+    if os.path.exists(f'out/k/p_plate_{n}.png'):light(Image.open(f'out/k/p_plate_{n}.png').convert('RGB'),dict(id='plate',mode=mode,p=[.95,-2.3,1.62],q=[.95,2.0,1.62],l=18/.55)).save(O+f'p_out_{n}.webp',quality=84,method=6)

@@ -238,7 +238,7 @@ export default function Contact({ picked }) {
 
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(0,1.9fr) minmax(0,1fr)' }, gap: { xs: 3, md: 5 }, alignItems: 'start' }}>
-      <Box component="form" ref={form} noValidate onSubmit={submit} className="light" aria-label="Request a free quote" sx={{ color: 'text.primary', background: 'radial-gradient(130% 120% at 85% 0%, #FCF4E4, #EEDFC4)', boxShadow: '0 2px 0 #FFF8EA inset, 0 60px 120px -30px rgba(0,0,0,.75), 0 0 90px -20px rgba(255,170,80,.45)', p: { xs: 2.5, sm: 4.5 } }}>
+      <Box component="form" ref={form} noValidate onSubmit={submit} className="light sheet" aria-label="Request a free quote" sx={{ color: 'text.primary', background: 'radial-gradient(130% 120% at 85% 0%, #FCF4E4, #EEDFC4)', boxShadow: '0 2px 0 #FFF8EA inset, 0 60px 120px -30px rgba(0,0,0,.75), 0 0 90px -20px rgba(255,170,80,.45)', p: { xs: 2.5, sm: 4.5 } }}>
         <Typography variant="h3" sx={{ fontSize: { xs: 27, sm: 34 }, mb: 3 }}>{f.service && f.service !== 'Other' ? `Quote for: ${f.service}` : 'What do you need help with?'}</Typography>
         <Box sx={grid}>
           {choice('service', 'Service', services)}
@@ -247,7 +247,7 @@ export default function Contact({ picked }) {
             <Box role="group" aria-label="Quick deadlines" sx={{ display: 'flex', gap: 0.8, mt: -0.9 }}>
               {quick.map(([label, days, say]) => {
                 const on = f.deadline === today(days);
-                return <Box key={label} component="button" type="button" aria-pressed={on} aria-label={say} onClick={() => { update({ deadline: on ? '' : today(days) }); setErrors({ ...errors, deadline: undefined }); }} sx={{ all: 'unset', boxSizing: 'border-box', flex: '1 1 auto', textAlign: 'center', minHeight: 44, px: 0.6, lineHeight: '42px', fontSize: 15, fontWeight: 600, cursor: 'pointer', borderRadius: '3px', color: '#22160C', background: on ? palette.lamp : 'rgba(255,255,255,.42)', border: `1px solid ${on ? '#A8741C' : palette.border}`, '&:focus-visible': { outline: '3px solid #22160C', outlineOffset: '2px' } }}>{label}</Box>;
+                return <Box key={label} component="button" type="button" aria-pressed={on} aria-label={say} className={on ? 'ringed' : undefined} onClick={() => { update({ deadline: on ? '' : today(days) }); setErrors({ ...errors, deadline: undefined }); }} sx={{ all: 'unset', boxSizing: 'border-box', flex: '1 1 auto', textAlign: 'center', minHeight: 44, px: 0.6, lineHeight: '42px', fontSize: 15, fontWeight: 600, cursor: 'pointer', borderRadius: '3px', color: '#22160C', background: on ? palette.lamp : 'rgba(255,255,255,.42)', border: `1px solid ${on ? '#A8741C' : palette.border}`, '&:focus-visible': { outline: '3px solid #22160C', outlineOffset: '2px' } }}>{label}</Box>;
               })}
             </Box>
           )}
